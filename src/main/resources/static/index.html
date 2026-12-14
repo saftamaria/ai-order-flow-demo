@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI order flow demo · mosquito lamp shop</title>
+<meta name="description" content="Place a pretend order and watch a Java Spring Boot backend process it step by step, with one AI decision in the middle.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="demo" id="demo">
+  <header class="demo__head">
+    <p class="demo__kicker">Live demo · Java 21 · Spring Boot · REST + SSE</p>
+    <h1>Watch an online order go through the backend</h1>
+    <p class="demo__lead">Place a pretend order. Eleven steps run on a real server, one after the other, and each one is explained as it happens. Step 5 is where an AI agent decides what to do with the order.</p>
+    <p class="demo__banner" role="note"><strong>Demo shop.</strong> Nothing is sold, nothing is paid, the stock is made up.</p>
+  </header>
+
+  <section class="demo__wake" id="wake" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Waking up the demo server… On free hosting it sleeps when nobody uses it, so the first visit can take up to a minute.</p>
+  </section>
+
+  <section class="shop" id="shop" hidden>
+    <form id="order-form" class="shop__form" novalidate>
+      <fieldset class="shop__products">
+        <legend>1. Choose a product</legend>
+        <div id="products" class="shop__grid"></div>
+        <p class="field-error" data-for="productId"></p>
+      </fieldset>
+      <div class="shop__row">
+        <label class="field">
+          <span>2. Quantity (1–10)</span>
+          <input type="number" name="quantity" id="quantity" min="1" max="10" value="3" required>
+          <span class="field-error" data-for="quantity"></span>
+        </label>
+        <label class="field">
+          <span>3. A name (a made-up one is fine)</span>
+          <input type="text" name="customerName" id="customerName" maxlength="40" autocomplete="off" placeholder="Jo Demo" required>
+          <span class="field-error" data-for="customerName"></span>
+        </label>
+      </div>
+      <p class="shop__hint">Try 3 lamps for the usual path, 9 lamps to see the agent stop a big order, or more lamps than are in stock.</p>
+      <div class="shop__submit">
+        <button type="submit" id="place" class="btn btn--primary">Place demo order</button>
+        <p id="tries" class="shop__tries" aria-live="polite"></p>
+      </div>
+      <p class="shop__privacy">To keep the demo fair, each connection gets 2 orders per 24 hours. We do not store your IP address, only a one-way fingerprint of it, deleted after 24 hours together with the order.</p>
+    </form>
+  </section>
+
+  <section class="limit" id="limit" hidden role="alert">
+    <h2 id="limit-title">You have used both demo tries from this connection.</h2>
+    <p id="limit-text"></p>
+    <p class="limit__links" data-links></p>
+  </section>
+
+  <section class="run" id="run" hidden>
+    <p class="run__thanks" id="thanks"></p>
+    <div class="run__cols">
+      <div class="warehouse" id="warehouse" data-step="0" aria-hidden="true">
+        <div class="warehouse__stock"><span id="stock-label">Stock</span> <strong id="stock-count">–</strong></div>
+        <div class="warehouse__floor">
+          <div class="shelf">
+            <span class="shelf__board"></span><span class="shelf__board"></span><span class="shelf__board"></span>
+            <div class="shelf__boxes" id="shelf-boxes"></div>
+          </div>
+          <div class="desk"><span class="desk__box"></span><span class="desk__label">AWB</span></div>
+          <div class="robot" id="robot">
+            <span class="robot__thought" id="thought"></span>
+            <span class="robot__antenna"></span>
+            <span class="robot__head"><i></i><i></i></span>
+            <span class="robot__body"><span class="robot__ticket"></span></span>
+            <span class="robot__arm robot__arm--l"></span><span class="robot__arm robot__arm--r"></span>
+            <span class="robot__wheel"></span>
+          </div>
+          <span class="prop prop--coin">€0.00</span>
+          <span class="prop prop--mail">✉</span>
+          <div class="floaters" id="floaters"></div>
+        </div>
+      </div>
+
+      <ol class="timeline" id="timeline"></ol>
+
+      <div class="explain" aria-live="polite">
+        <div class="explain__head">
+          <p class="explain__step" id="ex-step">Waiting for the first step…</p>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" class="tab is-on" aria-selected="true" data-tab="short">In short</button>
+            <button type="button" role="tab" class="tab" aria-selected="false" data-tab="tech">Technical</button>
+          </div>
+        </div>
+        <p class="explain__mode" id="ex-mode" hidden></p>
+        <p class="explain__text" id="ex-short"></p>
+        <div class="explain__tech" id="ex-tech" hidden>
+          <p class="explain__class" id="ex-class"></p>
+          <p id="ex-technical"></p>
+        </div>
+        <details class="explain__data" open>
+          <summary>Data in this step (JSON)</summary>
+          <pre id="ex-json">{}</pre>
+        </details>
+      </div>
+    </div>
+
+    <section class="final" id="final" hidden>
+      <h2 id="final-title">Order completed</h2>
+      <dl class="final__sum" id="final-sum"></dl>
+      <p class="final__note">Step 5 ran on fixed rules in this version (mode SIMULATED), so the demo costs nothing to run. The next version asks a real language model and shows LIVE or CACHED here.</p>
+      <div class="final__actions" data-links></div>
+      <button type="button" class="btn btn--ghost" id="again">Place another order</button>
+    </section>
+  </section>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>
