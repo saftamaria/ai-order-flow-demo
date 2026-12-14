@@ -25,6 +25,25 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 400) : ms));
 
+  // ?embed=1: the page sits in an iframe on another site. The demo's own header is hidden, and the parent page
+  // is told the height (so it can size the iframe) and where to scroll, because it owns the scrollbar.
+  const EMBED = new URLSearchParams(window.location.search).has('embed');
+  function reveal(el) {
+    if (EMBED) {
+      window.parent.postMessage({ type: 'aod-scroll', top: Math.round(el.getBoundingClientRect().top + window.scrollY) }, '*');
+      return;
+    }
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+  if (EMBED) {
+    document.documentElement.classList.add('is-embed');
+    // Measure the demo itself: the document is never shorter than the iframe, so it could only ever grow.
+    const box = document.getElementById('demo');
+    const tell = () => window.parent.postMessage({ type: 'aod-height', height: Math.ceil(box.getBoundingClientRect().height) }, '*');
+    new ResizeObserver(tell).observe(box);
+    window.addEventListener('load', tell);
+  }
+
   let products = [];
   let remaining = null;
   let tab = 'short';
@@ -171,7 +190,7 @@
     $('limit-text').textContent = (body && body.message) || 'To protect the demo, each IP address gets 2 test orders per 24 hours. You can download the code from GitHub and run it on your own computer with no limits.';
     $('limit').hidden = false;
     $('place').disabled = true;
-    $('limit').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    reveal($('limit'));
   }
 
   async function submit(ev) {
@@ -351,7 +370,7 @@
     $('final-note').textContent = FINAL_NOTES[d.aiMode] || '';
     $('final').hidden = false;
     $('again').hidden = remaining === 0;
-    $('final').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    reveal($('final'));
   }
 
   function startRun(orderId, data) {
@@ -371,7 +390,7 @@
     setStock(product ? product.inStock : 0);
     $('thanks').textContent = 'Thank you, ' + data.customerName + '. Order ' + orderId + ' is on its way through the backend.';
     buildTimeline();
-    $('run').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    reveal($('run'));
 
     const queue = [];
     let wake = null;
@@ -453,7 +472,7 @@
     $('run').hidden = true;
     await refreshShop();
     $('shop').hidden = false;
-    $('shop').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    reveal($('shop'));
   });
   links();
 

@@ -295,3 +295,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
   .store__bar, .store__crumbs, .store__hint { padding-left: 16px; padding-right: 16px; }
   .pdp__title { font-size: 22px; }
 }
+
+/* ---------- Embedded in another site (?embed=1) ---------- */
+.is-embed .demo__head { display: none; }
+.is-embed .demo { padding-top: 28px; padding-bottom: 36px; }
+.is-embed body { min-height: 0; }
