@@ -10,16 +10,16 @@
   const CONFIG = Object.assign({
     api: '',
     githubUrl: 'https://github.com/saftamaria/ai-order-flow-demo',
-    downloadUrl: 'https://github.com/saftamaria/ai-order-flow-demo/archive/refs/heads/main.zip',
-    donateUrl: '',   // filled in when donations are set up
+    donateUrl: '',   // "Buy me a coffee": the button shows once this is filled in
     aiPagesUrl: ''
   }, window.DEMO_CONFIG || {});
 
   const STEPS = ['Order received', 'Validated', 'Saved', 'Stock check', 'AI agent decision', 'Simulated payment',
     'Stock reserved', 'Warehouse', 'Shipping', 'Customer notified', 'Completed'];
-  const MIN_STEP_MS = 1500;
-  const RUNNING_MS = 650;
-  const SKIPPED_MS = 650;
+  // How long each step stays on screen at least, so the robot has time to act it out.
+  const MIN_STEP_MS = 2600;
+  const RUNNING_MS = 1100;
+  const SKIPPED_MS = 1300;
 
   const $ = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +46,6 @@
 
   let products = [];
   let remaining = null;
-  let tab = 'short';
 
   // ---------- API ----------
   async function api(path, options) {
@@ -82,7 +81,7 @@
       images: [['img/projector.jpg', 'The white star projector on its flexible stem'],
         ['img/room.jpg', 'The projector on a bedside table, a galaxy on the bedroom ceiling'],
         ['img/insert.jpg', 'A slide going into the projector'], ['img/slides.jpg', 'The 24 slides of the extra pack']],
-      hint: 'Try 3 projectors for the usual path, 9 to see the agent stop a big order, or more than are in stock.'
+      hint: 'Try 3 projectors for the usual path, or 9 to see the agent stop a big order.'
     },
     'slide-pack': {
       crumb: 'Accessories',
@@ -161,7 +160,7 @@
     const stock = $('p-stock');
     stock.className = 'pdp__stock' + (p.inStock === 0 ? ' is-out' : p.inStock <= p.lowStockThreshold ? ' is-low' : '');
     stock.textContent = p.inStock === 0 ? 'Out of stock · you can still order, it ships after the restock'
-      : p.inStock <= p.lowStockThreshold ? 'Only ' + p.inStock + ' left in stock' : 'In stock · ' + p.inStock + ' on the shelf';
+      : p.inStock <= p.lowStockThreshold ? 'Only a few left' : 'In stock';
     $('hint').textContent = info.hint;
   }
 
@@ -197,6 +196,11 @@
     ev.preventDefault();
     clearErrors();
     const form = ev.target;
+    if (!form.customerName.value.trim()) {
+      document.querySelector('.field-error[data-for="customerName"]').textContent = 'Type a name first: any made-up one is fine.';
+      form.customerName.focus();
+      return;
+    }
     const data = {
       productId: current || '',
       quantity: Number(form.quantity.value),
@@ -229,6 +233,24 @@
   }
 
   // ---------- Processing screen ----------
+  // What each step is called in Java and Spring vocabulary.
+  const JAVA_TERMS = {
+    1: 'REST endpoint: @PostMapping in a @RestController. Jackson deserializes the JSON body into a Java record.',
+    2: 'Bean Validation (Jakarta Validation): @Valid with @NotBlank, @Min, @Max and @Size, then a lookup in the database.',
+    3: 'Persistence with JPA: a Spring Data JpaRepository, and Hibernate writes the INSERT.',
+    4: 'Read-only transaction: @Transactional(readOnly = true) around a SELECT.',
+    5: 'LLM call through the Anthropic Java SDK: structured output mapped to a Java record, then checked against the rules (a guard rail).',
+    6: 'Integration with an external API, stubbed: a payment gateway simulator, a Spring @Component.',
+    7: 'Atomic conditional UPDATE (compare-and-set) inside @Transactional, so two orders can never take the same last item.',
+    8: 'Service layer (@Service): the picking list is a plain domain object.',
+    9: 'Adapter for an external courier API, stubbed: it returns a tracking number (AWB).',
+    10: 'Message composition. In production it goes on a message queue (asynchronous messaging, e.g. JMS or RabbitMQ).',
+    11: 'Virtual threads (Java 21, Project Loom) run the pipeline; Server-Sent Events (SseEmitter) stream every step to the browser.'
+  };
+
+  const seen = {};                                   // the finished event of each step, for replays
+  const scene = { before: 0, after: null };          // shelf contents before and after step 7
+
   function buildTimeline() {
     const ol = $('timeline');
     ol.textContent = '';
@@ -236,13 +258,20 @@
       const li = document.createElement('li');
       li.className = 'dot';
       li.dataset.step = String(i + 1);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot__btn';
+      b.disabled = true;
+      b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + title + ', not reached yet');
       const n = document.createElement('span');
       n.className = 'dot__n';
       n.textContent = String(i + 1);
       const t = document.createElement('span');
       t.className = 'dot__t';
       t.textContent = title;
-      li.append(n, t);
+      b.append(n, t);
+      b.addEventListener('click', () => replay(i + 1));
+      li.append(b);
       ol.append(li);
     });
   }
@@ -250,39 +279,39 @@
   function setDot(step, status) {
     const li = $('timeline').querySelector('[data-step="' + step + '"]');
     if (!li) return;
-    li.className = 'dot is-' + status.toLowerCase();
+    li.className = 'dot is-' + status.toLowerCase() + (li.classList.contains('is-current') ? ' is-current' : '');
+    if (status !== 'RUNNING') {
+      const b = li.querySelector('button');
+      b.disabled = false;
+      b.setAttribute('aria-label', 'Play step ' + step + ' again: ' + STEPS[step - 1]);
+    }
     $('timeline').style.setProperty('--fill', String(Math.max(0, step - (status === 'RUNNING' ? 1 : 0)) / 11));
   }
 
-  function setStock(n) {
-    $('stock-count').textContent = String(n);
-    const boxes = $('shelf-boxes');
-    boxes.textContent = '';
-    for (let i = 0; i < Math.min(n, 12); i++) {
-      const b = document.createElement('span');
-      b.className = 'box';
-      boxes.append(b);
-    }
+  function markCurrent(step) {
+    $('timeline').querySelectorAll('.dot').forEach((li) => {
+      const on = li.dataset.step === String(step);
+      li.classList.toggle('is-current', on);
+      const b = li.querySelector('button');
+      if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
   }
 
-  async function takeFromShelf(before, after) {
-    for (let n = before; n > after; n--) {
-      const f = document.createElement('span');
-      f.className = 'floater';
-      f.textContent = '−1';
-      f.style.left = (20 + Math.random() * 40) + '%';
-      $('floaters').append(f);
-      setTimeout(() => f.remove(), 1600);
-      setStock(n - 1);
-      await sleep(Math.max(180, 900 / (before - after)));
-    }
+  function replay(step) {
+    const ev = seen[step];
+    if (!ev) return;
+    explain(ev);
+    markCurrent(step);
+    act(step, ev, false);
   }
 
   function explain(ev) {
-    $('ex-step').textContent = 'Step ' + ev.step + ' · ' + ev.title + (ev.status === 'RUNNING' ? ' · working…' : '');
-    $('ex-short').textContent = ev.explanation || '';
+    $('ex-step').textContent = 'Step ' + ev.step + ' · ' + ev.title
+      + (ev.status === 'RUNNING' ? ' · running…' : ev.status === 'SKIPPED' ? ' · skipped' : '');
+    $('ex-term').textContent = JAVA_TERMS[ev.step] || '';
     $('ex-class').textContent = ev.javaClass || '';
-    $('ex-technical').textContent = ev.technical || (ev.status === 'RUNNING' ? 'Running…' : 'This step was skipped.');
+    $('ex-technical').textContent = ev.technical
+      || (ev.status === 'RUNNING' ? 'The server is running ' + (ev.javaClass || 'this step') + '…' : ev.explanation || 'This step was skipped.');
     $('ex-json').textContent = JSON.stringify(ev.data || {}, null, 2);
     const mode = $('ex-mode');
     if (ev.aiMode) {
@@ -297,6 +326,177 @@
     const t = $('thought');
     t.textContent = text || '';
     t.classList.toggle('is-on', Boolean(text));
+  }
+
+  // ---------- The robot acts out each step ----------
+  let actToken = 0;
+  let timers = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function later(fn, ms) {
+    const token = actToken;
+    timers.push(setTimeout(() => { if (token === actToken) fn(); }, reduceMotion ? 0 : ms));
+  }
+
+  // Adds a short-lived effect (a symbol, a dollar, a message). Text goes in with textContent.
+  function spawn(parent, cls, text, vars, life) {
+    const el = document.createElement('span');
+    el.className = cls;
+    if (text) el.textContent = text;
+    Object.entries(vars || {}).forEach(([k, v]) => el.style.setProperty('--' + k, String(v)));
+    parent.append(el);
+    setTimeout(() => el.remove(), reduceMotion ? 300 : (life || 2000));
+    return el;
+  }
+
+  function setShelf(n) {
+    const boxes = $('shelf-boxes');
+    boxes.textContent = '';
+    for (let i = 0; i < Math.min(n, 12); i++) {
+      const b = document.createElement('span');
+      b.className = 'box';
+      boxes.append(b);
+    }
+  }
+
+  function resetScene(step, running) {
+    actToken++;
+    timers.forEach(clearTimeout);
+    timers = [];
+    $('robot-fx').textContent = '';
+    $('floaters').textContent = '';
+    thought('');
+    const wh = $('warehouse');
+    ['ship', 'van', 'won', 'hold'].forEach((k) => { delete wh.dataset[k]; });
+    // Back to 0 and forward again, so the CSS animations of this step start over on a replay.
+    wh.dataset.act = '0';
+    void wh.offsetWidth;
+    wh.dataset.act = String(step);
+    wh.dataset.phase = running ? 'running' : 'done';
+  }
+
+  // Plays one step on the warehouse scene and returns how long its animation lasts, in ms.
+  function act(step, ev, running) {
+    resetScene(step, running);
+    const d = (ev && ev.data) || {};
+    setShelf(step < 7 || scene.after === null ? scene.before : scene.after);
+    if (ev && ev.status === 'SKIPPED') { thought('Skipped'); return 900; }
+    if (step === 5) {
+      symbols(running ? 12000 : 1500);
+      if (!running) later(() => thought(DECISION_WORDS[d.decision] || d.decision || ''), 1500);
+      return running ? 0 : 2400;
+    }
+    if (running) return 0;
+    switch (step) {
+      case 1: spawn($('robot-fx'), 'fx-bang', '!', null, 2600); return 2000;
+      case 2: return 2000;
+      case 3: return 2000;
+      case 4: return countBoxes();
+      case 6: money(); return 2400;
+      case 7: return d.before > d.after ? takeFromShelf(d.before, d.after) : 600;
+      case 8: phoneCall(d); return 2800;
+      case 9: drive(); return 4400;
+      case 10: pigeon(); return 2900;
+      case 11: return finale(d);
+      default: return 0;
+    }
+  }
+
+  function countBoxes() {
+    const boxes = [...$('shelf-boxes').children];
+    const total = scene.before;
+    boxes.forEach((b, i) => later(() => {
+      b.dataset.n = i === boxes.length - 1 && total > boxes.length ? String(total) : String(i + 1);
+    }, 600 + i * 300));
+    return 600 + boxes.length * 300 + 500;
+  }
+
+  function symbols(ms) {
+    const fx = $('robot-fx');
+    const chars = '#$%&!????????';
+    for (let i = 0; i < Math.round(ms / 85); i++) {
+      later(() => {
+        const c = chars[Math.floor(Math.random() * chars.length)];
+        spawn(fx, 'fx-sym' + (c === '?' ? ' is-q' : ''), c,
+          { x: rnd(-60, 70).toFixed(0) + 'px', y: rnd(-80, 0).toFixed(0) + 'px', r: rnd(-35, 35).toFixed(0) + 'deg', s: rnd(0.8, 1.7).toFixed(2) }, 1300);
+      }, i * 85);
+    }
+  }
+
+  function money() {
+    const fx = $('robot-fx');
+    for (let i = 0; i < 18; i++) {
+      later(() => spawn(fx, 'fx-bill', '$', {
+        dx: rnd(-170, 170).toFixed(0) + 'px', dy: rnd(-230, -70).toFixed(0) + 'px',
+        r: rnd(-260, 260).toFixed(0) + 'deg', t: rnd(1.2, 1.8).toFixed(2) + 's'
+      }, 2000), 200 + i * 110);
+    }
+  }
+
+  function takeFromShelf(before, after) {
+    setShelf(before);
+    const n = Math.min(before - after, 10);
+    for (let k = 0; k < n; k++) {
+      later(() => {
+        spawn($('floaters'), 'floater', '−1', { x: rnd(15, 65).toFixed(0) + '%' }, 1700);
+        setShelf(before - Math.round((k + 1) * (before - after) / n));
+      }, 500 + k * 450);
+    }
+    return 500 + n * 450 + 600;
+  }
+
+  function phoneCall(d) {
+    const fx = $('robot-fx');
+    const line = (d.pickList && d.pickList[0]) || {};
+    const msgs = ['Hello, packing?', line.shelf ? 'Shelf ' + line.shelf : 'Which shelf?',
+      line.quantity ? line.quantity + ' to pack' : 'Pack it', d.box ? 'Box size ' + d.box : 'OK!'];
+    msgs.forEach((m, i) => later(() => spawn(fx, 'fx-msg', m, { x: (i % 2 ? 8 : 0) + 'px' }, 1600), 400 + i * 600));
+    for (let i = 0; i < 7; i++) later(() => spawn(fx, 'fx-wave', ')', null, 1000), 200 + i * 360);
+  }
+
+  function drive() {
+    const wh = $('warehouse');
+    wh.dataset.ship = 'carry';                        // the robot takes the labelled box
+    later(() => { wh.dataset.van = 'in'; }, 300);     // the van backs in, beeping
+    later(() => { wh.dataset.ship = 'load'; }, 1700); // walks to the van
+    later(() => { wh.dataset.ship = 'loaded'; }, 2600);
+    later(() => { wh.dataset.van = 'gone'; }, 3100);  // and off it goes
+    return 4400;
+  }
+
+  const PIGEON = '<svg viewBox="0 0 64 48" width="58" height="44" aria-hidden="true">'
+    + '<path d="M3 21l14-4v11z" fill="#8f8aa6"/><ellipse cx="28" cy="24" rx="16" ry="10" fill="#c9c5d9"/>'
+    + '<circle cx="45" cy="15" r="7" fill="#c9c5d9"/><path d="M39 20q5 4 9 0" fill="none" stroke="#5fd3a8" stroke-width="2.6"/>'
+    + '<circle cx="47" cy="13.5" r="1.7" fill="#1b1830"/><path d="M51 14l7 2-7 2z" fill="#f2a33a"/>'
+    + '<path class="pg-wing" d="M19 21C21 6 35 2 40 8c-4 6-10 12-21 14z" fill="#8f8aa6"/>'
+    + '<path d="M27 33v3M31 33v3" stroke="#f2a33a" stroke-width="1.6"/>'
+    + '<rect x="22" y="35" width="14" height="10" rx="1.5" fill="#fff"/><path d="M22 36l7 5 7-5" fill="none" stroke="#a58cff" stroke-width="1.6"/>'
+    + '</svg>';
+
+  function pigeon() {
+    later(() => {
+      const bird = spawn($('robot-fx'), 'fx-pigeon', '', null, 2800);
+      bird.innerHTML = PIGEON;                         // a fixed drawing from this file, no outside text
+    }, 300);
+  }
+
+  function finale(d) {
+    const wh = $('warehouse');
+    if (d.status === 'ON_HOLD') {
+      wh.dataset.hold = 'true';
+      thought('Over to a human ✋');
+      return 2200;
+    }
+    wh.dataset.won = 'true';
+    const fx = $('robot-fx');
+    const colors = ['#ffd166', '#a58cff', '#6fd6ff', '#5fd39a', '#ff6b9a'];
+    for (let i = 0; i < 26; i++) {
+      later(() => spawn(fx, 'fx-confetti', '', {
+        x: rnd(-170, 230).toFixed(0) + 'px', r: rnd(-400, 400).toFixed(0) + 'deg', c: colors[i % colors.length],
+        t: rnd(1.4, 2.2).toFixed(2) + 's'
+      }, 2400), 500 + i * 40);
+    }
+    return 3200;
   }
 
   const DECISION_WORDS = {
@@ -321,31 +521,21 @@
   };
 
   async function play(ev, ctx) {
-    const wh = $('warehouse');
     setDot(ev.step, ev.status);
     explain(ev);
+    markCurrent(ev.step);
     if (ev.status === 'RUNNING') {
-      if (ev.step !== 11) wh.dataset.step = String(ev.step);
-      if (ev.step === 5) thought('…');
-      if (ev.step > 5) thought('');
+      act(ev.step, ev, true);
       await sleep(RUNNING_MS);
       return;
     }
-    if (ev.status === 'SKIPPED') {
-      // A skipped step leaves the warehouse as it was.
-      await sleep(SKIPPED_MS);
-      return;
-    }
-    wh.dataset.step = String(ev.step);
-    wh.dataset.status = ev.status.toLowerCase();
-    if (ev.step === 8) wh.dataset.packed = 'true';
-    if (ev.step === 9) wh.dataset.labelled = 'true';
-    if (ev.step === 4 && ev.data) setStock(ev.data.inStock);
-    if (ev.step === 5 && ev.data) thought(DECISION_WORDS[ev.data.decision] || ev.data.decision);
-    if (ev.step === 6) thought('');
-    if (ev.step === 7 && ev.data && ev.data.before > ev.data.after) await takeFromShelf(ev.data.before, ev.data.after);
-    if (ev.step === 11) { wh.dataset.done = 'true'; ctx.final = ev; }
-    await sleep(MIN_STEP_MS);
+    seen[ev.step] = ev;
+    const d = ev.data || {};
+    if (ev.step === 4 && d.inStock !== undefined) scene.before = d.inStock;
+    if (ev.step === 7 && d.after !== undefined) scene.after = d.after;
+    const ms = act(ev.step, ev, false);
+    if (ev.step === 11) ctx.final = ev;
+    await sleep(Math.max(ev.status === 'SKIPPED' ? SKIPPED_MS : MIN_STEP_MS, ms + 600));
   }
 
   function addRow(dl, k, v) {
@@ -378,16 +568,12 @@
     $('limit').hidden = true;
     $('run').hidden = false;
     $('final').hidden = true;
-    const wh = $('warehouse');
-    wh.dataset.step = '0';
-    delete wh.dataset.done;
-    delete wh.dataset.packed;
-    delete wh.dataset.labelled;
-    delete wh.dataset.status;
-    thought('');
     const product = products.find((p) => p.id === data.productId);
-    $('stock-label').textContent = product ? product.name + ' in stock' : 'Stock';
-    setStock(product ? product.inStock : 0);
+    Object.keys(seen).forEach((k) => { delete seen[k]; });
+    scene.before = product ? product.inStock : 0;
+    scene.after = null;
+    resetScene(0, false);
+    setShelf(scene.before);
     $('thanks').textContent = 'Thank you, ' + data.customerName + '. Order ' + orderId + ' is on its way through the backend.';
     buildTimeline();
     reveal($('run'));
@@ -445,24 +631,14 @@
         a.textContent = text;
         box.append(a);
       };
-      add(CONFIG.downloadUrl, 'Download the code (ZIP)', 'btn--primary');
-      add(CONFIG.githubUrl, 'See it on GitHub', 'btn--ghost');
-      add(CONFIG.donateUrl, 'Buy the founder a coffee', 'btn--ghost');
+      add(CONFIG.githubUrl, 'See it on GitHub', 'btn--primary');
+      add(CONFIG.donateUrl, 'Buy me a coffee', 'btn--ghost');
       add(CONFIG.aiPagesUrl, 'AI automation for your shop', 'btn--ghost');
       box.hidden = !box.children.length;
     });
   }
 
   // ---------- Start ----------
-  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
-    tab = b.dataset.tab;
-    document.querySelectorAll('.tab').forEach((x) => {
-      x.classList.toggle('is-on', x === b);
-      x.setAttribute('aria-selected', String(x === b));
-    });
-    $('ex-short').hidden = tab !== 'short';
-    $('ex-tech').hidden = tab !== 'tech';
-  }));
   $('order-form').addEventListener('submit', submit);
   document.querySelectorAll('.stepper__btn').forEach((b) => b.addEventListener('click', () => {
     const q = $('quantity');

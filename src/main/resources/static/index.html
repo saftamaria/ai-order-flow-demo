@@ -61,9 +61,11 @@
             </span>
             <span class="field-error" data-for="quantity"></span>
           </label>
-          <label class="field">
-            <span>Name for the order</span>
-            <input type="text" name="customerName" id="customerName" maxlength="40" autocomplete="off" placeholder="A made-up one is fine" required>
+          <label class="field field--name">
+            <span class="field__row">Name for the order
+              <span class="nudge" aria-hidden="true">Type any name here <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+            <input type="text" name="customerName" id="customerName" maxlength="40" autocomplete="off" placeholder="e.g. Alex (a made-up one is fine)" required>
             <span class="field-error" data-for="customerName"></span>
           </label>
           <button type="submit" id="place" class="btn btn--buy">
@@ -89,44 +91,55 @@
     <p class="caption" id="run-caption"><span>2</span> What the server does with the order</p>
     <p class="run__thanks" id="thanks"></p>
     <div class="run__cols">
-      <div class="warehouse" id="warehouse" data-step="0" aria-hidden="true">
-        <div class="warehouse__stock"><span id="stock-label">Stock</span> <strong id="stock-count">–</strong></div>
+      <div class="warehouse" id="warehouse" data-act="0" aria-hidden="true">
         <div class="warehouse__floor">
+          <div class="toast" id="toast"><span class="toast__icon">✓</span><span><strong>Saved</strong><small>INSERT INTO orders</small></span></div>
+          <p class="banner" id="banner">Winner winner<br>chicken dinner!</p>
           <div class="shelf">
             <span class="shelf__board"></span><span class="shelf__board"></span><span class="shelf__board"></span>
             <div class="shelf__boxes" id="shelf-boxes"></div>
           </div>
-          <div class="desk"><span class="desk__box"></span><span class="desk__label">AWB</span></div>
+          <div class="desk"><span class="desk__box"><span class="desk__label">AWB</span></span></div>
+          <div class="van" id="van">
+            <svg viewBox="0 0 170 96" width="170" height="96">
+              <path d="M4 18a8 8 0 0 1 8-8h96v66H4z" fill="#e9e4fb"/>
+              <path d="M108 30h34l20 24v22h-54z" fill="#c9bff2"/>
+              <path d="M116 36h24l13 16h-37z" fill="#5d5390"/>
+              <rect x="4" y="62" width="158" height="14" fill="#a58cff"/>
+              <text x="56" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#3a3160" font-family="system-ui, sans-serif">DEMO</text>
+              <text x="56" y="58" text-anchor="middle" font-size="9" font-weight="700" fill="#6b6290" font-family="system-ui, sans-serif" letter-spacing="1">EXPRESS</text>
+              <circle cx="36" cy="80" r="13" fill="#2c2840"/><circle cx="36" cy="80" r="5" fill="#8a84a3"/>
+              <circle cx="132" cy="80" r="13" fill="#2c2840"/><circle cx="132" cy="80" r="5" fill="#8a84a3"/>
+            </svg>
+          </div>
           <div class="robot" id="robot">
             <span class="robot__thought" id="thought"></span>
             <span class="robot__antenna"></span>
-            <span class="robot__head"><i></i><i></i></span>
-            <span class="robot__body"><span class="robot__ticket"></span></span>
+            <span class="robot__head"><i></i><i></i><span class="robot__shades"></span></span>
+            <span class="robot__body"><span class="robot__ticket"></span><span class="robot__medal"></span></span>
+            <span class="robot__sheet"><svg viewBox="0 0 30 36" width="30" height="36"><path d="M7 19l6 6 11-13" fill="none" stroke="#1b8a4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="robot__parcel">AWB</span>
             <span class="robot__arm robot__arm--l"></span><span class="robot__arm robot__arm--r"></span>
+            <span class="robot__phone"></span>
             <span class="robot__wheel"></span>
+            <span class="robot__fx" id="robot-fx"></span>
           </div>
-          <span class="prop prop--coin">€0.00</span>
-          <span class="prop prop--mail">✉</span>
           <div class="floaters" id="floaters"></div>
         </div>
       </div>
 
-      <ol class="timeline" id="timeline"></ol>
+      <div class="steps">
+        <ol class="timeline" id="timeline"></ol>
+        <p class="steps__hint">Click or tap a finished step to play it again.</p>
+      </div>
 
       <div class="explain" aria-live="polite">
-        <div class="explain__head">
-          <p class="explain__step" id="ex-step">Waiting for the first step…</p>
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" class="tab is-on" aria-selected="true" data-tab="short">In short</button>
-            <button type="button" role="tab" class="tab" aria-selected="false" data-tab="tech">Technical</button>
-          </div>
-        </div>
+        <p class="explain__step" id="ex-step">Waiting for the first step…</p>
+        <p class="explain__label">In Java terms</p>
+        <p class="explain__term" id="ex-term"></p>
+        <p class="explain__class" id="ex-class"></p>
         <p class="explain__mode" id="ex-mode" hidden></p>
-        <p class="explain__text" id="ex-short"></p>
-        <div class="explain__tech" id="ex-tech" hidden>
-          <p class="explain__class" id="ex-class"></p>
-          <p id="ex-technical"></p>
-        </div>
+        <p class="explain__text" id="ex-technical"></p>
         <details class="explain__data" open>
           <summary>Data in this step (JSON)</summary>
           <pre id="ex-json">{}</pre>
