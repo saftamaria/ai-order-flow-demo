@@ -32,7 +32,7 @@ class AiDecisionAgentTest {
 	private final AtomicInteger calls = new AtomicInteger();
 
 	private static DemoProperties props(boolean aiOn, int cap) {
-		return new DemoProperties(List.of(), 2, Duration.ofHours(24), Duration.ZERO, 0, "", "", aiOn, "test-model", cap);
+		return new DemoProperties(List.of(), 2, Duration.ofHours(24), Duration.ZERO, 0, "", "", aiOn, "test-model", cap, "");
 	}
 
 	private AiDecisionAgent agent(boolean aiOn, int cap, Supplier<ModelAnswer> answer) {

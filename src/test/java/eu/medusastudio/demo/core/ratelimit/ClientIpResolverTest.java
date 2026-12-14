@@ -13,7 +13,11 @@ import eu.medusastudio.demo.config.DemoProperties;
 class ClientIpResolverTest {
 
 	private static ClientIpResolver resolver(int hops) {
-		return new ClientIpResolver(new DemoProperties(List.of(), 2, Duration.ofHours(24), Duration.ZERO, hops, "", "", false, "", 0));
+		return resolver(hops, "");
+	}
+
+	private static ClientIpResolver resolver(int hops, String header) {
+		return new ClientIpResolver(new DemoProperties(List.of(), 2, Duration.ofHours(24), Duration.ZERO, hops, "", "", false, "", 0, header));
 	}
 
 	private static MockHttpServletRequest request(String remote, String xff) {
@@ -44,5 +48,25 @@ class ClientIpResolverTest {
 	@Test
 	void aShortHeaderFallsBackToTheConnection() {
 		assertThat(resolver(2).resolve(request("10.0.0.1", "203.0.113.5"))).isEqualTo("10.0.0.1");
+	}
+
+	@Test
+	void theEdgeHeaderWinsWhenItIsSet() {
+		// Render sits behind Cloudflare, which overwrites CF-Connecting-IP with the real visitor address.
+		MockHttpServletRequest r = request("10.0.0.1", "1.2.3.4, 203.0.113.5, 10.1.2.3");
+		r.addHeader("CF-Connecting-IP", "198.51.100.7");
+		assertThat(resolver(1, "CF-Connecting-IP").resolve(r)).isEqualTo("198.51.100.7");
+	}
+
+	@Test
+	void withoutTheEdgeHeaderTheForwardedChainIsUsed() {
+		assertThat(resolver(1, "CF-Connecting-IP").resolve(request("10.0.0.1", "203.0.113.5"))).isEqualTo("203.0.113.5");
+	}
+
+	@Test
+	void aMalformedEdgeHeaderIsIgnored() {
+		MockHttpServletRequest r = request("10.0.0.1", "203.0.113.5");
+		r.addHeader("CF-Connecting-IP", "hello, world");
+		assertThat(resolver(1, "CF-Connecting-IP").resolve(r)).isEqualTo("203.0.113.5");
 	}
 }

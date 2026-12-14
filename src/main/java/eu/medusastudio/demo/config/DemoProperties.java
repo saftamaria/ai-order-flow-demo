@@ -18,6 +18,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param aiEnabled        true = step 5 asks a Claude model; false = fixed rules only (no cost)
  * @param aiModel          the model id, e.g. claude-haiku-5-5
  * @param aiDailyCap       real model calls allowed per day (UTC) for the whole demo; above it, fixed rules
+ * @param clientIpHeader   header set by the edge proxy with the visitor's address (CF-Connecting-IP on Render);
+ *                         empty = use X-Forwarded-For and {@code trustedProxyHops}
  */
 @ConfigurationProperties(prefix = "demo")
 public record DemoProperties(
@@ -30,5 +32,6 @@ public record DemoProperties(
 		String adminKey,
 		boolean aiEnabled,
 		String aiModel,
-		int aiDailyCap) {
+		int aiDailyCap,
+		String clientIpHeader) {
 }
