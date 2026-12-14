@@ -11,7 +11,7 @@ public interface ProductRepository extends JpaRepository<Product, String> {
 	/**
 	 * Takes {@code n} items off the shelf in ONE SQL statement, and only if there are enough:
 	 * UPDATE stock SET quantity = quantity - n WHERE id = ? AND quantity >= n.
-	 * Two orders at the same time can never both take the last lamp. Returns 1 if it worked, 0 if not.
+	 * Two orders at the same time can never both take the last projector. Returns 1 if it worked, 0 if not.
 	 */
 	@Modifying
 	@Query("update Product p set p.quantity = p.quantity - :n where p.id = :id and p.quantity >= :n")

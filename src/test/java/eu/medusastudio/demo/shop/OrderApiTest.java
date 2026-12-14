@@ -20,8 +20,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @AutoConfigureMockMvc
 class OrderApiTest {
 
-	private static final String SPRAY = """
-			{ "productId": "mosquito-spray", "quantity": 1, "customerName": "Jo Demo" }""";
+	private static final String SLIDES = """
+			{ "productId": "slide-pack", "quantity": 1, "customerName": "Jo Demo" }""";
 
 	@Autowired
 	MockMvc mvc;
@@ -42,11 +42,11 @@ class OrderApiTest {
 	@Test
 	void twoOrdersThen429() throws Exception {
 		String ip = "192.0.2.10";
-		mvc.perform(order(ip, SPRAY)).andExpect(status().isCreated())
+		mvc.perform(order(ip, SLIDES)).andExpect(status().isCreated())
 				.andExpect(header().string("Location", startsWith("/api/orders/DEMO-")))
 				.andExpect(jsonPath("$.remaining").value(1));
-		mvc.perform(order(ip, SPRAY)).andExpect(status().isCreated()).andExpect(jsonPath("$.remaining").value(0));
-		mvc.perform(order(ip, SPRAY)).andExpect(status().isTooManyRequests())
+		mvc.perform(order(ip, SLIDES)).andExpect(status().isCreated()).andExpect(jsonPath("$.remaining").value(0));
+		mvc.perform(order(ip, SLIDES)).andExpect(status().isTooManyRequests())
 				.andExpect(header().exists("Retry-After"))
 				.andExpect(jsonPath("$.error").value("limit_reached"));
 		mvc.perform(get("/api/limits/me").with(r -> {
@@ -59,13 +59,13 @@ class OrderApiTest {
 	void aWrongOrderGets400AndCostsNoTry() throws Exception {
 		String ip = "192.0.2.20";
 		mvc.perform(order(ip, """
-				{ "productId": "mosquito-spray", "quantity": 11, "customerName": "Jo" }"""))
+				{ "productId": "slide-pack", "quantity": 11, "customerName": "Jo" }"""))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.quantity").exists());
 		mvc.perform(order(ip, """
 				{ "productId": "flamethrower", "quantity": 1, "customerName": "Jo" }"""))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.productId").exists());
 		mvc.perform(order(ip, """
-				{ "productId": "mosquito-spray", "quantity": 1, "customerName": "<script>" }"""))
+				{ "productId": "slide-pack", "quantity": 1, "customerName": "<script>" }"""))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.customerName").exists());
 		mvc.perform(order(ip, "not json")).andExpect(status().isBadRequest());
 		mvc.perform(get("/api/limits/me").with(r -> {

@@ -52,29 +52,98 @@
   // ---------- Shop ----------
   function euro(cents) { return '€' + (cents / 100).toFixed(2); }
 
+  // What the shop page shows for each product. Stock and prices come from the server; this is only the
+  // shop window: photos (made for this demo, no real brand), a tagline and a few points.
+  const CATALOG = {
+    'star-projector': {
+      crumb: 'Galaxy projectors',
+      tagline: 'A night light that fills the ceiling with stars, planets and nebulae.',
+      bullets: ['Projects onto the ceiling or a wall, up to about 3 m away', 'Flexible stem turns 360°, focus ring on the lens',
+        'USB powered: a phone charger or a laptop is enough', 'Comes with 3 slides; the 24-scene pack is sold separately'],
+      images: [['img/projector.jpg', 'The white star projector on its flexible stem'],
+        ['img/room.jpg', 'The projector on a bedside table, a galaxy on the bedroom ceiling'],
+        ['img/insert.jpg', 'A slide going into the projector'], ['img/slides.jpg', 'The 24 slides of the extra pack']],
+      hint: 'Try 3 projectors for the usual path, 9 to see the agent stop a big order, or more than are in stock.'
+    },
+    'slide-pack': {
+      crumb: 'Accessories',
+      tagline: '24 new scenes for the galaxy star projector.',
+      bullets: ['Moon, planets, nebulae, galaxies and auroras', 'Fits the galaxy star projector', 'Slide in, turn the focus ring, done'],
+      images: [['img/slides.jpg', 'The 24 round slides of the pack'], ['img/insert.jpg', 'A slide going into the projector']],
+      hint: 'Small orders of slide packs go straight through; 8 or more are checked by a person first.'
+    }
+  };
+  let current = null;
+
   function renderProducts() {
     const box = $('products');
     box.textContent = '';
     products.forEach((p, i) => {
       const label = document.createElement('label');
-      label.className = 'product';
+      label.className = 'pick';
       const input = document.createElement('input');
       input.type = 'radio';
       input.name = 'productId';
       input.value = p.id;
-      input.checked = i === 0;
-      const icon = document.createElement('span');
-      icon.className = 'product__icon product__icon--' + p.id;
-      icon.setAttribute('aria-hidden', 'true');
+      input.checked = current ? p.id === current : i === 0;
+      input.addEventListener('change', () => showProduct(p.id));
+      const img = document.createElement('img');
+      const info = CATALOG[p.id];
+      img.src = info ? info.images[0][0] : '';
+      img.alt = '';
+      img.width = 52;
+      img.height = 52;
       const name = document.createElement('span');
-      name.className = 'product__name';
+      name.className = 'pick__name';
       name.textContent = p.name;
-      const meta = document.createElement('span');
-      meta.className = 'product__meta';
-      meta.textContent = euro(p.priceCents) + ' · ' + p.inStock + ' in stock';
-      label.append(input, icon, name, meta);
+      const price = document.createElement('span');
+      price.className = 'pick__price';
+      price.textContent = euro(p.priceCents);
+      label.append(input, img, name, price);
       box.append(label);
     });
+    showProduct(current && products.some((p) => p.id === current) ? current : (products[0] || {}).id);
+  }
+
+  function showImage(src, alt) {
+    $('main-img').src = src;
+    $('main-img').alt = alt;
+    document.querySelectorAll('.pdp__thumb').forEach((t) => t.setAttribute('aria-current', String(t.dataset.src === src)));
+  }
+
+  function showProduct(id) {
+    const p = products.find((x) => x.id === id);
+    if (!p) return;
+    current = id;
+    const info = CATALOG[id] || { crumb: '', tagline: '', bullets: [], images: [], hint: '' };
+    $('crumb').textContent = info.crumb;
+    $('p-title').textContent = p.name;
+    $('p-tagline').textContent = info.tagline;
+    const ul = $('p-bullets');
+    ul.textContent = '';
+    info.bullets.forEach((b) => { const li = document.createElement('li'); li.textContent = b; ul.append(li); });
+    const thumbs = $('thumbs');
+    thumbs.textContent = '';
+    info.images.forEach(([src, alt], i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pdp__thumb';
+      b.dataset.src = src;
+      b.setAttribute('aria-label', 'Photo ' + (i + 1) + ': ' + alt);
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = '';
+      b.append(im);
+      b.addEventListener('click', () => showImage(src, alt));
+      thumbs.append(b);
+    });
+    if (info.images.length) showImage(info.images[0][0], info.images[0][1]);
+    $('p-price').textContent = euro(p.priceCents);
+    const stock = $('p-stock');
+    stock.className = 'pdp__stock' + (p.inStock === 0 ? ' is-out' : p.inStock <= p.lowStockThreshold ? ' is-low' : '');
+    stock.textContent = p.inStock === 0 ? 'Out of stock · you can still order, it ships after the restock'
+      : p.inStock <= p.lowStockThreshold ? 'Only ' + p.inStock + ' left in stock' : 'In stock · ' + p.inStock + ' on the shelf';
+    $('hint').textContent = info.hint;
   }
 
   function showTries() {
@@ -110,7 +179,7 @@
     clearErrors();
     const form = ev.target;
     const data = {
-      productId: (form.querySelector('input[name=productId]:checked') || {}).value || '',
+      productId: current || '',
       quantity: Number(form.quantity.value),
       customerName: form.customerName.value.trim()
     };
@@ -212,7 +281,7 @@
   }
 
   const DECISION_WORDS = {
-    APPROVE: 'Approve ✓', SUGGEST_BUNDLE: 'Add a spray?', SPLIT_SHIPMENT: 'Split it', BACKORDER: 'Wait for stock',
+    APPROVE: 'Approve ✓', SUGGEST_BUNDLE: 'Add slides?', SPLIT_SHIPMENT: 'Split it', BACKORDER: 'Wait for stock',
     MANUAL_REVIEW: 'Ask a human'
   };
 
@@ -228,7 +297,7 @@
   };
 
   const DECISION_NAMES = {
-    APPROVE: 'Approved', SUGGEST_BUNDLE: 'Approved, with a spray suggested', SPLIT_SHIPMENT: 'Split shipment',
+    APPROVE: 'Approved', SUGGEST_BUNDLE: 'Approved, with the slide pack suggested', SPLIT_SHIPMENT: 'Split shipment',
     BACKORDER: 'Ships after the restock', MANUAL_REVIEW: 'Sent to a person for review'
   };
 
@@ -376,6 +445,10 @@
     $('ex-tech').hidden = tab !== 'tech';
   }));
   $('order-form').addEventListener('submit', submit);
+  document.querySelectorAll('.stepper__btn').forEach((b) => b.addEventListener('click', () => {
+    const q = $('quantity');
+    q.value = String(Math.min(10, Math.max(1, (Number(q.value) || 1) + Number(b.dataset.step))));
+  }));
   $('again').addEventListener('click', async () => {
     $('run').hidden = true;
     await refreshShop();

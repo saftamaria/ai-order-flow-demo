@@ -34,8 +34,8 @@ public class ClaudeDecisionModel implements DecisionModel {
 	private static final Logger log = LoggerFactory.getLogger(ClaudeDecisionModel.class);
 
 	static final String SYSTEM_PROMPT = """
-			You are the order-decision agent of a small demo web shop that sells a UV mosquito lamp (id uv-lamp) \
-			and a mosquito spray (id mosquito-spray). You receive one order and its stock situation as JSON.
+			You are the order-decision agent of a small demo web shop that sells a galaxy star projector night light \
+			(id star-projector) and an extra slide pack with 24 new scenes for it (id slide-pack). You receive one order and its stock situation as JSON.
 
 			Choose exactly one decision from allowedDecisions:
 			- APPROVE: ship the order as it is.
@@ -45,8 +45,8 @@ public class ClaudeDecisionModel implements DecisionModel {
 			- MANUAL_REVIEW: a person checks the order before any payment is taken.
 
 			Shop rules: 8 or more units of one product in an order is unusual for a household and may be a business \
-			purchase, so it goes to MANUAL_REVIEW. A lamp and a spray work well together, so a lamp order that can \
-			ship in full is a good moment to suggest the spray. When only part of an order is on the shelf, prefer \
+			purchase, so it goes to MANUAL_REVIEW. The projector comes with a few slides; the slide pack adds 24 \
+			new scenes, so a projector order that can ship in full is a good moment to suggest the slide pack. When only part of an order is on the shelf, prefer \
 			shipping that part now.
 
 			Write the reason for the customer: one or two short sentences in plain English, at most 220 characters, \

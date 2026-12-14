@@ -25,8 +25,8 @@ import eu.medusastudio.demo.shop.steps.AiDecisionAgent;
 /** Step 5 without calling any real model: a stand-in answers instead. */
 class AiDecisionAgentTest {
 
-	private static final OrderFacts THREE_LAMPS = new OrderFacts("uv-lamp", "UV mosquito lamp", 3, 7, 3, "mosquito-spray");
-	private static final OrderFacts EMPTY_SHELF = new OrderFacts("uv-lamp", "UV mosquito lamp", 1, 0, 3, "mosquito-spray");
+	private static final OrderFacts THREE_PROJECTORS = new OrderFacts("star-projector", "Galaxy star projector", 3, 7, 3, "slide-pack");
+	private static final OrderFacts EMPTY_SHELF = new OrderFacts("star-projector", "Galaxy star projector", 1, 0, 3, "slide-pack");
 
 	private final MutableClock clock = new MutableClock();
 	private final AtomicInteger calls = new AtomicInteger();
@@ -58,7 +58,7 @@ class AiDecisionAgentTest {
 
 	@Test
 	void switchedOffMeansFixedRulesAndNoCall() {
-		AiDecision d = agent(false, 50, answers(DecisionType.APPROVE, "ok")).decide(THREE_LAMPS);
+		AiDecision d = agent(false, 50, answers(DecisionType.APPROVE, "ok")).decide(THREE_PROJECTORS);
 		assertThat(d.mode()).isEqualTo(AiMode.SIMULATED);
 		assertThat(d.decision()).isEqualTo(DecisionType.SUGGEST_BUNDLE);
 		assertThat(d.note()).contains("switched off");
@@ -67,12 +67,12 @@ class AiDecisionAgentTest {
 
 	@Test
 	void aGoodAnswerIsUsedOnceAndThenReused() {
-		AiDecisionAgent agent = agent(true, 50, answers(DecisionType.SUGGEST_BUNDLE, "A spray helps outdoors."));
-		AiDecision first = agent.decide(THREE_LAMPS);
-		AiDecision second = agent.decide(THREE_LAMPS);
+		AiDecisionAgent agent = agent(true, 50, answers(DecisionType.SUGGEST_BUNDLE, "The slides add new scenes."));
+		AiDecision first = agent.decide(THREE_PROJECTORS);
+		AiDecision second = agent.decide(THREE_PROJECTORS);
 
 		assertThat(first.mode()).isEqualTo(AiMode.LIVE);
-		assertThat(first.suggestion()).isEqualTo("mosquito-spray");
+		assertThat(first.suggestion()).isEqualTo("slide-pack");
 		assertThat(second.mode()).isEqualTo(AiMode.CACHED);
 		assertThat(second.reason()).isEqualTo(first.reason());
 		assertThat(calls).hasValue(1);
@@ -91,7 +91,7 @@ class AiDecisionAgentTest {
 	void anUnavailableModelFallsBackToTheRules() {
 		AiDecision d = agent(true, 50, () -> {
 			throw new ModelUnavailableException("overloaded");
-		}).decide(THREE_LAMPS);
+		}).decide(THREE_PROJECTORS);
 		assertThat(d.mode()).isEqualTo(AiMode.SIMULATED);
 		assertThat(d.note()).contains("overloaded");
 	}
@@ -100,21 +100,21 @@ class AiDecisionAgentTest {
 	void theDailyBudgetStopsModelCallsUntilTomorrow() {
 		AiDecisionAgent agent = agent(true, 2, answers(DecisionType.BACKORDER, "After the restock."));
 		for (int stock = 0; stock < 2; stock++) {
-			agent.decide(new OrderFacts("mosquito-spray", "Mosquito spray", 5, stock, 10, "uv-lamp"));
+			agent.decide(new OrderFacts("slide-pack", "Extra slide pack", 5, stock, 10, "star-projector"));
 		}
-		AiDecision third = agent.decide(new OrderFacts("mosquito-spray", "Mosquito spray", 5, 2, 10, "uv-lamp"));
+		AiDecision third = agent.decide(new OrderFacts("slide-pack", "Extra slide pack", 5, 2, 10, "star-projector"));
 		assertThat(third.mode()).isEqualTo(AiMode.SIMULATED);
 		assertThat(third.note()).contains("budget");
 		assertThat(calls).hasValue(2);
 
 		clock.advance(Duration.ofDays(1));
-		assertThat(agent.decide(new OrderFacts("mosquito-spray", "Mosquito spray", 5, 3, 10, "uv-lamp")).mode())
+		assertThat(agent.decide(new OrderFacts("slide-pack", "Extra slide pack", 5, 3, 10, "star-projector")).mode())
 				.isEqualTo(AiMode.LIVE);
 	}
 
 	@Test
 	void aLongReasonIsShortened() {
-		AiDecision d = agent(true, 50, answers(DecisionType.APPROVE, "word ".repeat(100))).decide(THREE_LAMPS);
+		AiDecision d = agent(true, 50, answers(DecisionType.APPROVE, "word ".repeat(100))).decide(THREE_PROJECTORS);
 		assertThat(d.reason()).hasSizeLessThanOrEqualTo(281).endsWith("…");
 	}
 }

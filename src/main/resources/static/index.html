@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI order flow demo · mosquito lamp shop</title>
+<title>AI order flow demo · a web shop and its Java backend</title>
 <meta name="description" content="Place a pretend order and watch a Java Spring Boot backend process it step by step, with one AI decision in the middle.">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -21,32 +21,62 @@
     <p>Waking up the demo server… On free hosting it sleeps when nobody uses it, so the first visit can take up to a minute.</p>
   </section>
 
-  <section class="shop" id="shop" hidden>
-    <form id="order-form" class="shop__form" novalidate>
-      <fieldset class="shop__products">
-        <legend>1. Choose a product</legend>
-        <div id="products" class="shop__grid"></div>
-        <p class="field-error" data-for="productId"></p>
-      </fieldset>
-      <div class="shop__row">
-        <label class="field">
-          <span>2. Quantity (1–10)</span>
-          <input type="number" name="quantity" id="quantity" min="1" max="10" value="3" required>
-          <span class="field-error" data-for="quantity"></span>
-        </label>
-        <label class="field">
-          <span>3. A name (a made-up one is fine)</span>
-          <input type="text" name="customerName" id="customerName" maxlength="40" autocomplete="off" placeholder="Jo Demo" required>
-          <span class="field-error" data-for="customerName"></span>
-        </label>
+  <section class="store" id="shop" hidden aria-labelledby="store-caption">
+    <p class="caption" id="store-caption"><span>1</span> What the customer sees</p>
+    <div class="store__window">
+      <div class="store__bar">
+        <span class="store__logo">✦ Starlit <small>demo shop</small></span>
+        <span class="store__cats" aria-hidden="true"><span>Night lights</span><span>Projectors</span><span>Accessories</span></span>
+        <span class="store__cart" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg></span>
       </div>
-      <p class="shop__hint">Try 3 lamps for the usual path, 9 lamps to see the agent stop a big order, or more lamps than are in stock.</p>
-      <div class="shop__submit">
-        <button type="submit" id="place" class="btn btn--primary">Place demo order</button>
-        <p id="tries" class="shop__tries" aria-live="polite"></p>
-      </div>
-      <p class="shop__privacy">To keep the demo fair, each connection gets 2 orders per 24 hours. We do not store your IP address, only a one-way fingerprint of it, deleted after 24 hours together with the order.</p>
-    </form>
+      <p class="store__crumbs">Home <span aria-hidden="true">/</span> Night lights <span aria-hidden="true">/</span> <span id="crumb">Galaxy projectors</span></p>
+
+      <form id="order-form" class="pdp" novalidate>
+        <div class="pdp__gallery">
+          <img id="main-img" class="pdp__main" src="img/projector.jpg" alt="" width="800" height="800">
+          <div class="pdp__thumbs" id="thumbs"></div>
+        </div>
+
+        <div class="pdp__info">
+          <h2 class="pdp__title" id="p-title">Galaxy star projector</h2>
+          <p class="pdp__tagline" id="p-tagline"></p>
+          <ul class="pdp__bullets" id="p-bullets"></ul>
+          <fieldset class="pdp__pick">
+            <legend>In this shop</legend>
+            <div id="products" class="pdp__products"></div>
+            <p class="field-error" data-for="productId"></p>
+          </fieldset>
+        </div>
+
+        <div class="pdp__buy">
+          <p class="pdp__price" id="p-price"></p>
+          <p class="pdp__stock" id="p-stock"></p>
+          <p class="pdp__ship">Delivery estimate: 1–2 working days <span>(made up)</span></p>
+          <label class="field">
+            <span>Quantity</span>
+            <span class="stepper">
+              <button type="button" class="stepper__btn" data-step="-1" aria-label="One less">−</button>
+              <input type="number" name="quantity" id="quantity" min="1" max="10" value="3" required inputmode="numeric">
+              <button type="button" class="stepper__btn" data-step="1" aria-label="One more">+</button>
+            </span>
+            <span class="field-error" data-for="quantity"></span>
+          </label>
+          <label class="field">
+            <span>Name for the order</span>
+            <input type="text" name="customerName" id="customerName" maxlength="40" autocomplete="off" placeholder="A made-up one is fine" required>
+            <span class="field-error" data-for="customerName"></span>
+          </label>
+          <button type="submit" id="place" class="btn btn--buy">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Place demo order
+          </button>
+          <p id="tries" class="pdp__tries" aria-live="polite"></p>
+          <p class="pdp__note">Demo shop: nothing is sold or paid.</p>
+        </div>
+      </form>
+      <p class="store__hint" id="hint"></p>
+    </div>
+    <p class="shop__privacy">To keep the demo fair, each connection gets 2 orders per 24 hours. We do not store your IP address, only a one-way fingerprint of it, deleted after 24 hours together with the order.</p>
   </section>
 
   <section class="limit" id="limit" hidden role="alert">
@@ -55,7 +85,8 @@
     <p class="limit__links" data-links></p>
   </section>
 
-  <section class="run" id="run" hidden>
+  <section class="run" id="run" hidden aria-labelledby="run-caption">
+    <p class="caption" id="run-caption"><span>2</span> What the server does with the order</p>
     <p class="run__thanks" id="thanks"></p>
     <div class="run__cols">
       <div class="warehouse" id="warehouse" data-step="0" aria-hidden="true">

@@ -41,9 +41,9 @@ public class DemoData implements ApplicationRunner {
 	@Override
 	public void run(ApplicationArguments args) {
 		if (products.count() == 0) {
-			products.save(new Product("uv-lamp", "UV mosquito lamp", 3499, 7, 3, "A-03"));
-			products.save(new Product("mosquito-spray", "Mosquito spray", 899, 40, 10, "B-11"));
-			log.info("Demo shop stocked: 7 lamps, 40 sprays");
+			products.save(new Product("star-projector", "Galaxy star projector", 3999, 7, 3, "A-03"));
+			products.save(new Product("slide-pack", "Extra slide pack", 1299, 40, 10, "B-11"));
+			log.info("Demo shop stocked: 7 projectors, 40 slide packs");
 		}
 	}
 

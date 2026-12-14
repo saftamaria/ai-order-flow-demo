@@ -61,38 +61,38 @@ class OrderPipelineTest {
 	}
 
 	@Test
-	void threeLampsSuggestTheSprayAndTakeThreeFromTheShelf() throws Exception {
-		List<StepEvent> events = runToEnd("uv-lamp", 3);
+	void threeProjectorsSuggestTheSlidePackAndTakeThreeFromTheShelf() throws Exception {
+		List<StepEvent> events = runToEnd("star-projector", 3);
 
 		assertThat(events.stream().filter(e -> e.status() != StepStatus.RUNNING).map(StepEvent::step))
 				.containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
 		StepEvent ai = last(events, 5);
-		assertThat(ai.data()).containsEntry("decision", "SUGGEST_BUNDLE").containsEntry("suggestion", "mosquito-spray");
+		assertThat(ai.data()).containsEntry("decision", "SUGGEST_BUNDLE").containsEntry("suggestion", "slide-pack");
 		assertThat(ai.aiMode()).isEqualTo(AiMode.SIMULATED);
 		assertThat(last(events, 7).data()).containsEntry("before", 7).containsEntry("after", 4);
 		assertThat(last(events, 9).data().get("awb").toString()).startsWith("DEMO-AWB-");
 		assertThat(last(events, 11).status()).isEqualTo(StepStatus.DONE);
-		assertThat(products.findById("uv-lamp").orElseThrow().getQuantity()).isEqualTo(4);
+		assertThat(products.findById("star-projector").orElseThrow().getQuantity()).isEqualTo(4);
 		assertThat(orders.findById(events.get(0).orderId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.COMPLETED);
 	}
 
 	@Test
-	void nineLampsGoToAPersonAndNothingIsTaken() throws Exception {
-		List<StepEvent> events = runToEnd("uv-lamp", 9);
+	void nineProjectorsGoToAPersonAndNothingIsTaken() throws Exception {
+		List<StepEvent> events = runToEnd("star-projector", 9);
 
 		assertThat(last(events, 5).data()).containsEntry("decision", "MANUAL_REVIEW");
 		for (int step = 6; step <= 10; step++) {
 			assertThat(last(events, step).status()).isEqualTo(StepStatus.SKIPPED);
 		}
 		assertThat(last(events, 11).status()).isEqualTo(StepStatus.WARNING);
-		assertThat(products.findById("uv-lamp").orElseThrow().getQuantity()).isEqualTo(7);
+		assertThat(products.findById("star-projector").orElseThrow().getQuantity()).isEqualTo(7);
 		assertThat(orders.findById(events.get(0).orderId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.ON_HOLD);
 	}
 
 	@Test
-	void moreLampsThanOnTheShelfAreSplit() throws Exception {
-		runToEnd("uv-lamp", 5); // 7 -> 2
-		List<StepEvent> events = runToEnd("uv-lamp", 4);
+	void moreProjectorsThanOnTheShelfAreSplit() throws Exception {
+		runToEnd("star-projector", 5); // 7 -> 2
+		List<StepEvent> events = runToEnd("star-projector", 4);
 
 		assertThat(last(events, 5).data()).containsEntry("decision", "SPLIT_SHIPMENT");
 		assertThat(last(events, 7).data()).containsEntry("reserved", 2).containsEntry("backordered", 2);
@@ -101,8 +101,8 @@ class OrderPipelineTest {
 
 	@Test
 	void anEmptyShelfMeansBackorder() throws Exception {
-		runToEnd("uv-lamp", 7); // 7 -> 0
-		List<StepEvent> events = runToEnd("uv-lamp", 1);
+		runToEnd("star-projector", 7); // 7 -> 0
+		List<StepEvent> events = runToEnd("star-projector", 1);
 
 		assertThat(last(events, 5).data()).containsEntry("decision", "BACKORDER");
 		assertThat(last(events, 8).status()).isEqualTo(StepStatus.SKIPPED);

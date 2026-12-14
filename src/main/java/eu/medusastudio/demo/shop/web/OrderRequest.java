@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** The JSON the browser sends: { "productId": "uv-lamp", "quantity": 3, "customerName": "Jo Demo" }. */
+/** The JSON the browser sends: { "productId": "star-projector", "quantity": 3, "customerName": "Jo Demo" }. */
 public record OrderRequest(
 		@NotBlank(message = "Choose a product.")
 		@Size(max = 40)

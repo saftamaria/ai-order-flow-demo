@@ -1,4 +1,4 @@
-# AI order flow demo: the mosquito lamp shop
+# AI order flow demo: the galaxy projector shop
 
 A pretend online shop with two products. Place an order and watch a **Java 21 / Spring Boot** backend run it through
 **11 steps**, live, with every step explained twice: in one plain sentence and in technical detail (class, method,
@@ -32,7 +32,7 @@ DEMO_AI_ENABLED=true ./mvnw spring-boot:run
 
 On Windows PowerShell: `$env:DEMO_AI_ENABLED="true"; .\mvnw.cmd spring-boot:run`.
 
-The database is H2, in memory: it starts empty with 7 lamps and 40 sprays, and everything is gone when you stop the app.
+The database is H2, in memory: it starts with 7 star projectors and 40 slide packs, and everything is gone when you stop the app.
 
 ## The 11 steps
 
@@ -101,7 +101,7 @@ Every event says which way step 5 went: `"aiMode": "LIVE"` (the model decided no
 ```bash
 curl -i -X POST localhost:8080/api/orders \
   -H "Content-Type: application/json" \
-  -d '{ "productId": "uv-lamp", "quantity": 3, "customerName": "Jo Demo" }'
+  -d '{ "productId": "star-projector", "quantity": 3, "customerName": "Jo Demo" }'
 
 curl -N localhost:8080/api/orders/DEMO-1001/events
 ```
@@ -152,13 +152,15 @@ To put the page on another website, copy the three files from `src/main/resource
 ## Exercises
 
 1. Add a third product. Which files do you need to touch? (Hint: only one.)
-2. Make orders of 6 lamps or more go to review instead of 8. Change the test first.
+2. Make orders of 6 projectors or more go to review instead of 8. Change the test first.
 3. Add a step "Invoice" between 6 and 7. What has to change in `OrderStep`, the pipeline and the page?
 4. Replace H2 with PostgreSQL. Which settings change, and which code does not?
-5. Two people order the last lamp at the same second. Read `ProductRepository.take()` and explain why only one gets it.
-6. Change the shop rules in the system prompt of `ClaudeDecisionModel` (for example: suggest the lamp with large spray
+5. Two people order the last projector at the same second. Read `ProductRepository.take()` and explain why only one gets it.
+6. Change the shop rules in the system prompt of `ClaudeDecisionModel` (for example: suggest the projector with large slide-pack
    orders). Which test in `AiDecisionAgentTest` shows that the guard still holds?
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The product photos in `src/main/resources/static/img` were generated with AI for this demo; they show
+no real product or brand.
+

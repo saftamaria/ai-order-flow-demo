@@ -47,9 +47,9 @@ public final class ShopRules {
 							+ (qty - f.inStock()) + " after the restock, so you are not kept waiting for all of them.",
 					null, AiMode.SIMULATED, note);
 		}
-		if ("uv-lamp".equals(f.productId())) {
+		if ("star-projector".equals(f.productId())) {
 			return new AiDecision(DecisionType.SUGGEST_BUNDLE,
-					"Everything is in stock. A lamp works best with a repellent for when you are outdoors, so a spray is suggested with it.",
+					"Everything is in stock. The slide pack adds 24 new scenes to the projector, so it is suggested with it.",
 					f.otherProductId(), AiMode.SIMULATED, note);
 		}
 		return new AiDecision(DecisionType.APPROVE, "Everything is in stock and the order is ordinary: approved.", null,

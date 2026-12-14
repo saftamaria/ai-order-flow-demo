@@ -325,7 +325,7 @@ public class OrderPipeline implements AutoCloseable {
 	}
 
 	private static String plural(Product p) {
-		return p.getName().toLowerCase().replace("uv mosquito lamp", "lamps").replace("mosquito spray", "sprays");
+		return p.getName().toLowerCase().replace("galaxy star projector", "projectors").replace("extra slide pack", "slide packs");
 	}
 
 	@Override
