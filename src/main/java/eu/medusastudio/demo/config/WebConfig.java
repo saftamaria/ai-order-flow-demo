@@ -22,7 +22,9 @@ public class WebConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/api/**")
-				.allowedOrigins(props.allowedOrigins().toArray(String[]::new))
+				// Blank entries (an unset ${RENDER_EXTERNAL_URL:} locally) are dropped.
+				.allowedOrigins(props.allowedOrigins().stream().map(String::trim).filter(o -> !o.isEmpty())
+						.toArray(String[]::new))
 				.allowedMethods("GET", "POST")
 				.maxAge(3600);
 	}
