@@ -130,7 +130,8 @@
 
       <div class="steps">
         <ol class="timeline" id="timeline"></ol>
-        <p class="steps__hint">Click or tap a finished step to play it again.</p>
+        <p class="steps__hint">Click or tap a finished step to play it again. The order waits a minute for you, then carries on.</p>
+        <p class="steps__pause" id="pause" role="status" hidden><span class="steps__msg"><span id="pause-text"></span><span id="pause-left" aria-hidden="true"></span>.</span> <button type="button" class="steps__go" id="pause-go">Continue now</button></p>
       </div>
 
       <div class="explain" aria-live="polite">

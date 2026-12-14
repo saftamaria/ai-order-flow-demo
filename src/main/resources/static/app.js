@@ -17,9 +17,12 @@
   const STEPS = ['Order received', 'Validated', 'Saved', 'Stock check', 'AI agent decision', 'Simulated payment',
     'Stock reserved', 'Warehouse', 'Shipping', 'Customer notified', 'Completed'];
   // How long each step stays on screen at least, so the robot has time to act it out.
-  const MIN_STEP_MS = 2600;
-  const RUNNING_MS = 1100;
-  const SKIPPED_MS = 1300;
+  // About 10 s a step (the whole order about 2 minutes), so each act and its explanation can be followed.
+  const MIN_STEP_MS = 10000;
+  const RUNNING_MS = 1500;
+  const SKIPPED_MS = 6000;
+  // A click on a finished step pauses the run; it carries on by itself after this long, or at "Continue now".
+  const PAUSE_MS = 60000;
 
   const $ = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -303,6 +306,39 @@
     explain(ev);
     markCurrent(step);
     act(step, ev, false);
+    if (running) pause(step);
+  }
+
+  // ---------- Pause after a click on a step ----------
+  let running = false;
+  let pauseUntil = 0;
+  let pauseTick = null;
+
+  function pause(step) {
+    pauseUntil = Date.now() + PAUSE_MS;
+    $('pause-text').textContent = 'Paused on step ' + step + '. The order carries on by itself in ';
+    $('pause').hidden = false;
+    countdown();
+    clearInterval(pauseTick);
+    pauseTick = setInterval(countdown, 1000);
+  }
+
+  function countdown() {
+    const left = Math.max(0, Math.ceil((pauseUntil - Date.now()) / 1000));
+    $('pause-left').textContent = left + ' s';
+    if (!left) resume();
+  }
+
+  function resume() {
+    pauseUntil = 0;
+    clearInterval(pauseTick);
+    pauseTick = null;
+    $('pause').hidden = true;
+  }
+
+  // The run waits here while it is paused.
+  async function whilePaused() {
+    while (pauseUntil && Date.now() < pauseUntil) await new Promise((r) => setTimeout(r, 250));
   }
 
   function explain(ev) {
@@ -576,6 +612,8 @@
     setShelf(scene.before);
     $('thanks').textContent = 'Thank you, ' + data.customerName + '. Order ' + orderId + ' is on its way through the backend.';
     buildTimeline();
+    resume();
+    running = true;
     reveal($('run'));
 
     const queue = [];
@@ -611,10 +649,13 @@
           await new Promise((r) => { wake = r; setTimeout(r, 4000); });
           continue;
         }
+        await whilePaused();
         const ev = queue.shift();
         await play(ev, ctx);
         if (ctx.final) break;
       }
+      running = false;
+      resume();
       showFinal(ctx.final);
     })();
   }
@@ -644,6 +685,7 @@
     const q = $('quantity');
     q.value = String(Math.min(10, Math.max(1, (Number(q.value) || 1) + Number(b.dataset.step))));
   }));
+  $('pause-go').addEventListener('click', resume);
   $('again').addEventListener('click', async () => {
     $('run').hidden = true;
     await refreshShop();

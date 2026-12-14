@@ -92,6 +92,13 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .dot.is-current .dot__t { color: #fff; font-weight: 700; }
 .dot.is-current .dot__n { box-shadow: 0 0 0 4px rgba(165, 140, 255, .35); }
 .steps__hint { margin: 10px 4px 0; font-size: 13px; color: var(--muted); }
+.steps__pause { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(165, 140, 255, .08); font-size: 14px; color: var(--text); }
+.steps__pause[hidden] { display: none; }
+.steps__msg { flex: 1 1 160px; line-height: 1.45; }
+#pause-left { font-variant-numeric: tabular-nums; color: var(--accent-2); font-weight: 700; }
+.steps__go { margin-left: auto; padding: 6px 14px; border: 1px solid var(--accent); border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.steps__go:hover, .steps__go:focus-visible { background: rgba(165, 140, 255, .18); }
+.steps__go:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .dot__n {
   width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
   background: #1a1726; border: 2px solid #3a3550; transition: background .3s, border-color .3s, box-shadow .3s, transform .2s;
