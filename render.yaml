@@ -10,9 +10,13 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      # One proxy (Render's) adds itself to X-Forwarded-For.
+      # Cloudflare sits in front of Render and writes the visitor's address into CF-Connecting-IP (a request that
+      # already carries that header is refused by Cloudflare). X-Forwarded-For is "visitor, Cloudflare, Render",
+      # so 3 hops is the fallback.
+      - key: DEMO_CLIENT_IP_HEADER
+        value: CF-Connecting-IP
       - key: DEMO_TRUSTED_PROXY_HOPS
-        value: "1"
+        value: "3"
       # Random values made by Render; nobody has to type or see them.
       - key: DEMO_IP_HASH_SECRET
         generateValue: true

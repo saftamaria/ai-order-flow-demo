@@ -125,7 +125,8 @@ environment variables (see [`.env.example`](.env.example)); never write them int
 |---|---|
 | `DEMO_IP_HASH_SECRET` | key for the IP fingerprints; empty = random at every start |
 | `DEMO_ADMIN_KEY` | key for `/api/admin/stats`; empty = endpoint off |
-| `DEMO_TRUSTED_PROXY_HOPS` | `0` locally, `1` on Render |
+| `DEMO_TRUSTED_PROXY_HOPS` | `0` locally, `3` on Render |
+| `DEMO_CLIENT_IP_HEADER` | empty locally, `CF-Connecting-IP` on Render (Cloudflare writes the visitor's address there) |
 | `DEMO_AI_ENABLED` | `true` = step 5 asks the model; `false` (default) = fixed rules only |
 | `ANTHROPIC_API_KEY` | the key for the model (on your computer, `ant auth login` works instead) |
 | `DEMO_AI_DAILY_CAP` | real model calls per day for the whole demo; 50 by default |

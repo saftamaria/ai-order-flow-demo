@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param perIpLimit       demo orders allowed per visitor (IP address) inside {@code window}
  * @param window           how long a used try counts, and how long orders and IP fingerprints are kept
  * @param stepDelay        pause between two steps, so a person can follow them live
- * @param trustedProxyHops proxies in front of the app that add themselves to X-Forwarded-For (0 locally, 1 on Render)
+ * @param trustedProxyHops proxies in front of the app that add themselves to X-Forwarded-For (0 locally, 3 on Render)
  * @param ipHashSecret     secret key for the IP fingerprint; empty = a random key for this run
  * @param adminKey         key for /api/admin/stats; empty = the endpoint is switched off
  * @param aiEnabled        true = step 5 asks a Claude model; false = fixed rules only (no cost)
