@@ -14,8 +14,11 @@ import org.springframework.stereotype.Component;
 
 import eu.medusastudio.demo.config.DemoProperties;
 import eu.medusastudio.demo.core.ai.AiDecision;
+import eu.medusastudio.demo.core.ai.AiMode;
 import eu.medusastudio.demo.core.ai.DecisionType;
 import eu.medusastudio.demo.core.pipeline.StepStatus;
+import eu.medusastudio.demo.shop.ai.OrderFacts;
+import eu.medusastudio.demo.shop.ai.ShopRules;
 import eu.medusastudio.demo.shop.model.DemoOrder;
 import eu.medusastudio.demo.shop.model.OrderStatus;
 import eu.medusastudio.demo.shop.model.Product;
@@ -110,25 +113,42 @@ public class OrderPipeline implements AutoCloseable {
 		pause();
 		steps.running(id, OrderStep.AI_DECISION, "The agent is reading the order, the stock and the shop rules...");
 		pause();
-		AiDecision decision = agent.decide(order, product, check);
+		String other = products.findAll().stream().map(Product::getId).filter(pid -> !pid.equals(product.getId()))
+				.findFirst().orElse("");
+		OrderFacts facts = new OrderFacts(product.getId(), product.getName(), qty, check.inStock(),
+				check.lowStockThreshold(), other);
+		AiDecision decision = agent.decide(facts);
 		order.decide(decision.decision(), decision.mode());
 		order.setStatus(OrderStatus.DECIDED);
 		orders.save(order);
 		Map<String, Object> aiData = new LinkedHashMap<>();
-		aiData.put("input", Map.of("product", product.getId(), "quantity", qty, "inStock", check.inStock()));
+		aiData.put("sentToModel", Map.of("product", product.getId(), "quantity", qty, "inStock", check.inStock(),
+				"allowedDecisions", ShopRules.allowed(facts).stream().map(Enum::name).toList()));
 		aiData.put("decision", decision.decision().name());
 		aiData.put("reason", decision.reason());
 		if (decision.suggestion() != null) {
 			aiData.put("suggestion", decision.suggestion());
 		}
+		aiData.put("mode", decision.mode().name());
+		if (decision.mode() != AiMode.SIMULATED) {
+			aiData.put("model", agent.modelName());
+		}
+		if (decision.note() != null) {
+			aiData.put("note", decision.note());
+		}
+		String technical = switch (decision.mode()) {
+			case LIVE -> "AiDecisionAgent asked " + agent.modelName() + " through the official Anthropic Java SDK: one "
+					+ "Messages API call with the order facts as JSON (product, quantity, stock, the decisions the code allows) "
+					+ "and structured outputs, so the answer must match the ModelAnswer record. The code then checked the "
+					+ "answer against the shop rules before using it. No name or other personal data is sent.";
+			case CACHED -> "The same situation (product, quantity, stock) was decided by " + agent.modelName()
+					+ " earlier, so its answer is reused from memory: no new model call, no cost.";
+			case SIMULATED -> decision.note() + " ShopRules.decide() applied the same rules the model is given.";
+		};
 		steps.publish(id, OrderStep.AI_DECISION,
 				decision.decision() == DecisionType.APPROVE || decision.decision() == DecisionType.SUGGEST_BUNDLE
 						? StepStatus.DONE : StepStatus.WARNING,
-				decision.reason(),
-				"AiDecisionAgent.decide() is the only step meant for a language model. In this version it runs on fixed "
-						+ "rules (mode SIMULATED) and costs nothing. The AI version sends these same facts to a small model "
-						+ "and asks for strict JSON with the same fields: decision, reason, suggestion.",
-				aiData, decision.mode());
+				decision.reason(), technical, aiData, decision.mode());
 
 		if (decision.decision() == DecisionType.MANUAL_REVIEW) {
 			holdForReview(order);

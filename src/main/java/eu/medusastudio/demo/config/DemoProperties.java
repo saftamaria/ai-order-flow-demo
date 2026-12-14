@@ -15,6 +15,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param trustedProxyHops proxies in front of the app that add themselves to X-Forwarded-For (0 locally, 1 on Render)
  * @param ipHashSecret     secret key for the IP fingerprint; empty = a random key for this run
  * @param adminKey         key for /api/admin/stats; empty = the endpoint is switched off
+ * @param aiEnabled        true = step 5 asks a Claude model; false = fixed rules only (no cost)
+ * @param aiModel          the model id, e.g. claude-haiku-5-5
+ * @param aiDailyCap       real model calls allowed per day (UTC) for the whole demo; above it, fixed rules
  */
 @ConfigurationProperties(prefix = "demo")
 public record DemoProperties(
@@ -24,5 +27,8 @@ public record DemoProperties(
 		Duration stepDelay,
 		int trustedProxyHops,
 		String ipHashSecret,
-		String adminKey) {
+		String adminKey,
+		boolean aiEnabled,
+		String aiModel,
+		int aiDailyCap) {
 }

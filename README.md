@@ -2,7 +2,8 @@
 
 A pretend online shop with two products. Place an order and watch a **Java 21 / Spring Boot** backend run it through
 **11 steps**, live, with every step explained twice: in one plain sentence and in technical detail (class, method,
-SQL, HTTP, JSON). Step 5 is the place for an **AI agent** that decides what to do with the order.
+SQL, HTTP, JSON). Step 5 is an **AI agent**: a Claude model (Claude Haiku 5.5, through the official Anthropic Java
+SDK) decides what to do with the order, inside rules the code enforces.
 
 > **This is a demo.** Nothing is sold, nothing is paid, the stock is made up, and no e-mail is sent. It is an
 > illustration written for learning, not a client's system.
@@ -18,7 +19,18 @@ You need **Java 21** (for example [Eclipse Temurin](https://adoptium.net)). Mave
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 ```
 
-Open <http://localhost:8080>, choose a product, and place an order. Run the tests with `./mvnw test`.
+Open <http://localhost:8080>, choose a product, and place an order. Run the tests with `./mvnw test` (they never
+call a real model).
+
+The AI step is **off by default**: step 5 then uses the fixed shop rules, nothing leaves your computer and it costs
+nothing. To let a real model decide:
+
+```bash
+ant auth login                  # or set ANTHROPIC_API_KEY
+DEMO_AI_ENABLED=true ./mvnw spring-boot:run
+```
+
+On Windows PowerShell: `$env:DEMO_AI_ENABLED="true"; .\mvnw.cmd spring-boot:run`.
 
 The database is H2, in memory: it starts empty with 7 lamps and 40 sprays, and everything is gone when you stop the app.
 
@@ -30,7 +42,7 @@ The database is H2, in memory: it starts empty with 7 lamps and 40 sprays, and e
 | 2 | Validated | [`OrderRequest`](src/main/java/eu/medusastudio/demo/shop/web/OrderRequest.java), [`OrderValidator`](src/main/java/eu/medusastudio/demo/shop/steps/OrderValidator.java) | Bean Validation annotations, HTTP 400 with field messages |
 | 3 | Saved | [`OrderRepository`](src/main/java/eu/medusastudio/demo/shop/repository/OrderRepository.java) | Spring Data JPA: an interface, no implementation |
 | 4 | Stock check | [`StockService.check()`](src/main/java/eu/medusastudio/demo/shop/steps/StockService.java) | read-only transaction |
-| 5 | AI agent decision | [`AiDecisionAgent`](src/main/java/eu/medusastudio/demo/shop/steps/AiDecisionAgent.java) | the decision rules and the JSON shape a model would answer with |
+| 5 | AI agent decision | [`AiDecisionAgent`](src/main/java/eu/medusastudio/demo/shop/steps/AiDecisionAgent.java), [`ClaudeDecisionModel`](src/main/java/eu/medusastudio/demo/shop/ai/ClaudeDecisionModel.java) | one Messages API call with structured outputs, and the guard around it |
 | 6 | Simulated payment | [`PaymentSimulator`](src/main/java/eu/medusastudio/demo/shop/steps/PaymentSimulator.java) | money in cents, never `double` |
 | 7 | Stock reserved | [`StockService.reserve()`](src/main/java/eu/medusastudio/demo/shop/steps/StockService.java), [`ProductRepository.take()`](src/main/java/eu/medusastudio/demo/shop/repository/ProductRepository.java) | `@Transactional`, an `UPDATE ... WHERE quantity >= n` guard |
 | 8 | Warehouse | [`FulfilmentService`](src/main/java/eu/medusastudio/demo/shop/steps/FulfilmentService.java) | the picking list |
@@ -41,19 +53,38 @@ The database is H2, in memory: it starts empty with 7 lamps and 40 sprays, and e
 Steps 1-3 run while the browser waits for the answer to `POST /api/orders`. Steps 4-11 run in the background, and
 each one is pushed to the browser with **Server-Sent Events** by [`EventHub`](src/main/java/eu/medusastudio/demo/core/pipeline/EventHub.java).
 
-### What the agent decides (step 5)
+### Step 5: the AI agent
 
-| Situation | Decision | What happens next |
-|---|---|---|
-| 8 items or more | `MANUAL_REVIEW` | steps 6-10 are skipped, the order waits for a person |
-| nothing on the shelf | `BACKORDER` | nothing is packed or shipped yet |
-| fewer on the shelf than ordered | `SPLIT_SHIPMENT` | what is there ships now, the rest after the restock |
-| a lamp, all in stock | `SUGGEST_BUNDLE` | approved, with a spray suggested |
-| anything else | `APPROVE` | the usual path |
+The model may choose one of five decisions:
 
-In this version the decision comes from these fixed rules, and every event says so: `"aiMode": "SIMULATED"`. The next
-version sends the same facts to a small language model, asks for strict JSON with the same fields, reuses answers for
-similar orders (`CACHED`), and falls back to the rules when its daily budget is used up.
+| Decision | What happens next |
+|---|---|
+| `APPROVE` | the usual path |
+| `SUGGEST_BUNDLE` | approved, with the other product suggested |
+| `SPLIT_SHIPMENT` | what is on the shelf ships now, the rest after the restock |
+| `BACKORDER` | nothing is packed or shipped yet |
+| `MANUAL_REVIEW` | steps 6-10 are skipped, the order waits for a person |
+
+How [`AiDecisionAgent`](src/main/java/eu/medusastudio/demo/shop/steps/AiDecisionAgent.java) keeps the model useful,
+cheap and safe:
+
+1. **The code decides what is possible.** [`ShopRules.allowed()`](src/main/java/eu/medusastudio/demo/shop/ai/ShopRules.java)
+   works out the decisions that fit the stock (an empty shelf can never be `APPROVE`), and the model is told to pick
+   one of those.
+2. **Only facts, no personal data.** The model gets the product id, quantity and stock as JSON. The customer's name
+   never leaves the server, so there is also no free text a visitor could use to steer the model.
+3. **Strict JSON.** [`ClaudeDecisionModel`](src/main/java/eu/medusastudio/demo/shop/ai/ClaudeDecisionModel.java) asks for
+   structured output matching the [`ModelAnswer`](src/main/java/eu/medusastudio/demo/shop/ai/ModelAnswer.java) record,
+   so there is nothing to parse by hand.
+4. **A guard on the answer.** A decision outside the allowed list, or an empty reason, is thrown away and the fixed
+   rules decide instead.
+5. **A cache.** The same situation (product, quantity, stock) reuses the earlier answer: mode `CACHED`, no new call.
+6. **A daily budget.** At most `DEMO_AI_DAILY_CAP` real calls per day for the whole demo; above that, fixed rules.
+7. **Never a single point of failure.** Timeout, overload, rate limit, refusal, no credentials: the order still gets a
+   decision from the fixed rules.
+
+Every event says which way step 5 went: `"aiMode": "LIVE"` (the model decided now), `"CACHED"` or `"SIMULATED"`
+(fixed rules, with a `note` saying why).
 
 ## The API
 
@@ -95,12 +126,16 @@ environment variables (see [`.env.example`](.env.example)); never write them int
 | `DEMO_IP_HASH_SECRET` | key for the IP fingerprints; empty = random at every start |
 | `DEMO_ADMIN_KEY` | key for `/api/admin/stats`; empty = endpoint off |
 | `DEMO_TRUSTED_PROXY_HOPS` | `0` locally, `1` on Render |
+| `DEMO_AI_ENABLED` | `true` = step 5 asks the model; `false` (default) = fixed rules only |
+| `ANTHROPIC_API_KEY` | the key for the model (on your computer, `ant auth login` works instead) |
+| `DEMO_AI_DAILY_CAP` | real model calls per day for the whole demo; 50 by default |
 | `PORT` | set by the host; 8080 by default |
 
 ## Deploy on Render
 
 Render runs Java through Docker. New **Web Service** → connect the repository → it finds the
-[`Dockerfile`](Dockerfile). Add the three `DEMO_` variables under **Environment**. The free plan sleeps after 15 quiet
+[`Dockerfile`](Dockerfile). Add the `DEMO_` variables and `ANTHROPIC_API_KEY` under **Environment**. Set a monthly
+spend limit in the Anthropic Console as well: the daily cap protects the budget, the Console limit is the last net. The free plan sleeps after 15 quiet
 minutes; the page shows "Waking up the demo server" and retries `/api/health` until it answers.
 
 To put the page on another website, copy the three files from `src/main/resources/static`, add the server address to
@@ -117,6 +152,8 @@ To put the page on another website, copy the three files from `src/main/resource
 3. Add a step "Invoice" between 6 and 7. What has to change in `OrderStep`, the pipeline and the page?
 4. Replace H2 with PostgreSQL. Which settings change, and which code does not?
 5. Two people order the last lamp at the same second. Read `ProductRepository.take()` and explain why only one gets it.
+6. Change the shop rules in the system prompt of `ClaudeDecisionModel` (for example: suggest the lamp with large spray
+   orders). Which test in `AiDecisionAgentTest` shows that the guard still holds?
 
 ## License
 

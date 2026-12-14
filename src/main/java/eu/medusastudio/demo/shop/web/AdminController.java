@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import eu.medusastudio.demo.config.DemoProperties;
 import eu.medusastudio.demo.core.ratelimit.TryLimiter;
+import eu.medusastudio.demo.shop.ai.AiBudget;
 import eu.medusastudio.demo.shop.repository.OrderRepository;
 import eu.medusastudio.demo.shop.repository.ProductRepository;
 
@@ -26,9 +27,11 @@ public class AdminController {
 	private final OrderRepository orders;
 	private final ProductRepository products;
 	private final Clock clock;
+	private final AiBudget budget;
 
 	public AdminController(DemoProperties props, TryLimiter limiter, OrderRepository orders, ProductRepository products,
-			Clock clock) {
+			Clock clock, AiBudget budget) {
+		this.budget = budget;
 		this.props = props;
 		this.limiter = limiter;
 		this.orders = orders;
@@ -50,7 +53,9 @@ public class AdminController {
 		Map<String, Object> s = new LinkedHashMap<>();
 		s.put("ordersInWindow", orders.countByCreatedAtAfter(clock.instant().minus(props.window())));
 		s.put("triesInWindow", limiter.usedInWindow());
-		s.put("aiCallsToday", 0);
+		s.put("aiCallsToday", budget.usedToday());
+		s.put("aiDailyCap", budget.cap());
+		s.put("aiEnabled", props.aiEnabled());
 		Map<String, Integer> stock = new LinkedHashMap<>();
 		products.findAll().forEach(p -> stock.put(p.getId(), p.getQuantity()));
 		s.put("stock", stock);

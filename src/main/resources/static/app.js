@@ -199,7 +199,7 @@
     const mode = $('ex-mode');
     if (ev.aiMode) {
       mode.hidden = false;
-      mode.textContent = 'AI mode: ' + ev.aiMode + (ev.aiMode === 'SIMULATED' ? ' (fixed rules, no model was called)' : '');
+      mode.textContent = 'AI mode: ' + ev.aiMode + ' · ' + (MODE_WORDS[ev.aiMode] || '');
     } else {
       mode.hidden = true;
     }
@@ -214,6 +214,17 @@
   const DECISION_WORDS = {
     APPROVE: 'Approve ✓', SUGGEST_BUNDLE: 'Add a spray?', SPLIT_SHIPMENT: 'Split it', BACKORDER: 'Wait for stock',
     MANUAL_REVIEW: 'Ask a human'
+  };
+
+  const MODE_WORDS = {
+    LIVE: 'a Claude model decided just now',
+    CACHED: 'the model decided this same situation earlier; its answer is reused',
+    SIMULATED: 'fixed shop rules, no model was called'
+  };
+  const FINAL_NOTES = {
+    LIVE: 'Step 5 was decided by a real Claude model (mode LIVE). The code gave it only numbers and product ids, then checked its answer against the shop rules before using it.',
+    CACHED: 'Step 5 reused an answer the Claude model gave earlier for exactly the same situation (mode CACHED), so this order cost nothing.',
+    SIMULATED: 'Step 5 was decided by the fixed shop rules (mode SIMULATED). The panel above says why: the model is off, today\'s AI budget is used up, or its answer was not usable.'
   };
 
   const DECISION_NAMES = {
@@ -239,6 +250,8 @@
     }
     wh.dataset.step = String(ev.step);
     wh.dataset.status = ev.status.toLowerCase();
+    if (ev.step === 8) wh.dataset.packed = 'true';
+    if (ev.step === 9) wh.dataset.labelled = 'true';
     if (ev.step === 4 && ev.data) setStock(ev.data.inStock);
     if (ev.step === 5 && ev.data) thought(DECISION_WORDS[ev.data.decision] || ev.data.decision);
     if (ev.step === 6) thought('');
@@ -266,6 +279,7 @@
     addRow(dl, 'Items taken from the shelf', String(d.reserved ?? 0) + ' of ' + String(d.quantity ?? ''));
     if (d.awb) addRow(dl, 'Tracking number', d.awb);
     if (d.totalSeconds !== undefined) addRow(dl, 'Server time, all 11 steps', d.totalSeconds.toFixed(1) + ' s');
+    $('final-note').textContent = FINAL_NOTES[d.aiMode] || '';
     $('final').hidden = false;
     $('again').hidden = remaining === 0;
     $('final').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -279,6 +293,8 @@
     const wh = $('warehouse');
     wh.dataset.step = '0';
     delete wh.dataset.done;
+    delete wh.dataset.packed;
+    delete wh.dataset.labelled;
     delete wh.dataset.status;
     thought('');
     const product = products.find((p) => p.id === data.productId);

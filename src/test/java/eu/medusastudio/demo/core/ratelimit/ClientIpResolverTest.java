@@ -13,7 +13,7 @@ import eu.medusastudio.demo.config.DemoProperties;
 class ClientIpResolverTest {
 
 	private static ClientIpResolver resolver(int hops) {
-		return new ClientIpResolver(new DemoProperties(List.of(), 2, Duration.ofHours(24), Duration.ZERO, hops, "", ""));
+		return new ClientIpResolver(new DemoProperties(List.of(), 2, Duration.ofHours(24), Duration.ZERO, hops, "", "", false, "", 0));
 	}
 
 	private static MockHttpServletRequest request(String remote, String xff) {

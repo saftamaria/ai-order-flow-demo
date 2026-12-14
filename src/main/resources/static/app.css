@@ -207,9 +207,9 @@ legend, .field > span:first-child { font-weight: 600; margin-bottom: 10px; displ
 @keyframes coin { from { transform: translateY(20px) rotateY(0); } to { transform: translateY(0) rotateY(720deg); } }
 .warehouse[data-step="8"] .robot, .warehouse[data-step="9"] .robot { left: 52%; }
 .warehouse[data-step="8"] .robot__arm--r, .warehouse[data-step="9"] .robot__arm--r { transform: rotate(-60deg); }
-.warehouse[data-step="8"] .desk__box, .warehouse[data-step="9"] .desk__box, .warehouse[data-step="10"] .desk__box,
-.warehouse[data-step="11"] .desk__box { opacity: 1; transform: none; }
-.warehouse[data-step="9"] .desk__label, .warehouse[data-step="10"] .desk__label, .warehouse[data-step="11"] .desk__label { opacity: 1; }
+/* The box and its label show only once steps 8 and 9 really happened. */
+.warehouse[data-packed] .desk__box { opacity: 1; transform: none; }
+.warehouse[data-labelled] .desk__label { opacity: 1; }
 .warehouse[data-step="10"] .prop--mail { animation: mail 1.6s ease-in forwards; }
 @keyframes mail { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(80px, -160px) rotate(25deg); } }
 .warehouse[data-done] .robot { left: 46%; }
