@@ -9,7 +9,8 @@
   // Where the API lives. Same server by default; the page on another site sets window.DEMO_CONFIG first.
   const CONFIG = Object.assign({
     api: '',
-    githubUrl: '',   // filled in when the repository is public
+    githubUrl: 'https://github.com/saftamaria/ai-order-flow-demo',
+    downloadUrl: 'https://github.com/saftamaria/ai-order-flow-demo/archive/refs/heads/main.zip',
     donateUrl: '',   // filled in when donations are set up
     aiPagesUrl: ''
   }, window.DEMO_CONFIG || {});
@@ -340,7 +341,8 @@
         a.textContent = text;
         box.append(a);
       };
-      add(CONFIG.githubUrl, 'Get the code on GitHub', 'btn--primary');
+      add(CONFIG.downloadUrl, 'Download the code (ZIP)', 'btn--primary');
+      add(CONFIG.githubUrl, 'See it on GitHub', 'btn--ghost');
       add(CONFIG.donateUrl, 'Buy the founder a coffee', 'btn--ghost');
       add(CONFIG.aiPagesUrl, 'AI automation for your shop', 'btn--ghost');
       box.hidden = !box.children.length;

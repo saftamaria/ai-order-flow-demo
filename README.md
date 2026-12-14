@@ -9,6 +9,9 @@ SQL, HTTP, JSON). Step 5 is the place for an **AI agent** that decides what to d
 
 ## Run it in 5 minutes
 
+Get the code: [download the ZIP](https://github.com/saftamaria/ai-order-flow-demo/archive/refs/heads/main.zip) (no GitHub
+account needed) or `git clone https://github.com/saftamaria/ai-order-flow-demo.git`.
+
 You need **Java 21** (for example [Eclipse Temurin](https://adoptium.net)). Maven comes with the project (`mvnw`).
 
 ```bash
