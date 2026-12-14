@@ -133,10 +133,14 @@ environment variables (see [`.env.example`](.env.example)); never write them int
 
 ## Deploy on Render
 
-Render runs Java through Docker. New **Web Service** → connect the repository → it finds the
-[`Dockerfile`](Dockerfile). Add the `DEMO_` variables and `ANTHROPIC_API_KEY` under **Environment**. Set a monthly
-spend limit in the Anthropic Console as well: the daily cap protects the budget, the Console limit is the last net. The free plan sleeps after 15 quiet
-minutes; the page shows "Waking up the demo server" and retries `/api/health` until it answers.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/saftamaria/ai-order-flow-demo)
+
+Render runs Java through Docker. The button (or **New → Blueprint** on your own fork) reads [`render.yaml`](render.yaml):
+a free web service built from the [`Dockerfile`](Dockerfile), with the `DEMO_` settings filled in. Render makes the
+two secrets itself and asks you for `ANTHROPIC_API_KEY`; leave it empty and step 5 uses the fixed rules. Set a monthly
+spend limit in the Anthropic Console as well: the daily cap protects the budget, the Console limit is the last net.
+The free plan sleeps after 15 quiet minutes; the page shows "Waking up the demo server" and retries `/api/health`
+until it answers.
 
 To put the page on another website, copy the three files from `src/main/resources/static`, add the server address to
 `demo.allowed-origins`, and before `app.js` set:
