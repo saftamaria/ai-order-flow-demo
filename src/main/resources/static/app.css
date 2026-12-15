@@ -45,7 +45,7 @@ h2 { font-size: 22px; margin: 0 0 10px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Shop ---------- */
-.limit, .final, .explain, .warehouse, .timeline {
+.limit, .final, .warehouse, .timeline {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   backdrop-filter: blur(10px);
 }
@@ -112,9 +112,21 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .dot.is-skipped .dot__t { text-decoration: line-through; color: var(--skip); }
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(165, 140, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(165, 140, 255, 0); } }
 
-.explain { padding: 20px; min-height: 420px; }
-.explain__step { margin: 0 0 14px; font-weight: 700; font-size: 18px; color: var(--accent); }
-.explain__label { margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* Two cards: what happens, for anybody (purple, first), then the Java behind it, for developers (near black). */
+.explain { display: grid; gap: 14px; }
+.ops, .tech { border-radius: var(--radius); padding: 20px; }
+.ops {
+  background: linear-gradient(150deg, rgba(141, 110, 255, .34), rgba(88, 60, 190, .22)); border: 1px solid rgba(190, 170, 255, .5);
+  box-shadow: 0 18px 40px -24px rgba(141, 110, 255, .7);
+}
+.ops__label, .tech__label { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ops__label { color: #d9ceff; }
+.ops__step { margin: 0 0 10px; font-size: 21px; line-height: 1.25; color: #fff; }
+.ops__what { margin: 0 0 12px; font-size: 17px; line-height: 1.6; color: #f1edff; }
+.ops__now { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(12, 8, 30, .35); font-size: 15.5px; line-height: 1.55; color: #ece6ff; }
+.ops__now strong { color: #fff; }
+.tech { background: #08070d; border: 1px solid rgba(255, 255, 255, .1); }
+.tech__label { color: var(--muted); margin-bottom: 10px; }
 .explain__term { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(165, 140, 255, .12);
   border-left: 3px solid var(--accent); font-weight: 600; }
 .explain__mode { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; font-size: 13px; background: rgba(111, 214, 255, .12); color: var(--accent-2); }
@@ -355,9 +367,16 @@ fieldset { border: 0; padding: 0; margin: 0; }
   .dot__btn { justify-content: center; padding: 2px 0; }
   .dot__n { width: 26px; height: 26px; font-size: 12px; }
   .dot__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .warehouse, .explain { min-height: 0; }
+  .warehouse { min-height: 0; }
+  .ops__step { font-size: 19px; }
+  .ops__what { font-size: 16px; }
   .warehouse__floor { zoom: .72; }
   .run__thanks { font-size: 16px; }
+}
+/* Phones: only the heading "What the server does with the order" above the robot, no number and no thank-you line */
+@media (max-width: 760px) {
+  #run-caption span, .run__thanks { display: none; }
+  #run-caption { font-size: 15px; color: var(--text); }
 }
 @media (max-width: 560px) {
   .demo { padding-top: 28px; }

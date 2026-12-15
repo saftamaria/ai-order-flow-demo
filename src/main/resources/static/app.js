@@ -341,9 +341,29 @@
     while (pauseUntil && Date.now() < pauseUntil) await new Promise((r) => setTimeout(r, 250));
   }
 
+  // What each step means, in plain words, for anybody (the purple card). The server's own sentence for this order
+  // goes under it; the Java side is in the dark card below.
+  const OPS_WORDS = {
+    1: 'The shop sends your order to the server: which product, how many, and the name you typed. The server gives it an order number straight away.',
+    2: 'Before anything else, the server checks that the order makes sense: a real product, a sensible quantity, a name. A bad order stops here, before it costs anything.',
+    3: 'The order is written into the shop\'s database, so it cannot get lost, even if something fails later.',
+    4: 'The server counts what is on the shelf for this product. Nothing is taken yet; it only looks.',
+    5: 'An AI agent reads the order, the stock and the shop\'s rules, then picks what to do: ship it, suggest an extra item, split it, wait for the restock or hand it to a person. The code lets it choose only from those options.',
+    6: 'The payment is authorised. In the demo a pretend bank says yes: there is no card and no money involved.',
+    7: 'The items are taken off the shelf for this order, so nobody else can buy the same last piece at the same moment.',
+    8: 'The warehouse gets a picking list: which shelf, which product, how many, and which box to use.',
+    9: 'A courier label with a tracking number (AWB) is made, and the parcel is ready to be picked up.',
+    10: 'The customer gets an e-mail with the order and the tracking number. In the demo it is written, not sent.',
+    11: 'The order is closed and the run is summed up. Every step above ran by itself, on the server, in seconds.'
+  };
+
   function explain(ev) {
     $('ex-step').textContent = 'Step ' + ev.step + ' · ' + ev.title
       + (ev.status === 'RUNNING' ? ' · running…' : ev.status === 'SKIPPED' ? ' · skipped' : '');
+    $('ex-what').textContent = OPS_WORDS[ev.step] || '';
+    $('ex-now').hidden = !ev.explanation;
+    $('ex-now-label').textContent = ev.status === 'RUNNING' ? 'Right now:' : ev.status === 'SKIPPED' ? 'Skipped in this order:' : 'In this order:';
+    $('ex-now-text').textContent = ev.explanation || '';
     $('ex-term').textContent = JAVA_TERMS[ev.step] || '';
     $('ex-class').textContent = ev.javaClass || '';
     $('ex-technical').textContent = ev.technical

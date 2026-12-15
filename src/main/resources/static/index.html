@@ -134,17 +134,24 @@
         <p class="steps__pause" id="pause" role="status" hidden><span class="steps__msg"><span id="pause-text"></span><span id="pause-left" aria-hidden="true"></span>.</span> <button type="button" class="steps__go" id="pause-go">Continue now</button></p>
       </div>
 
-      <div class="explain" aria-live="polite">
-        <p class="explain__step" id="ex-step">Waiting for the first step…</p>
-        <p class="explain__label">In Java terms</p>
-        <p class="explain__term" id="ex-term"></p>
-        <p class="explain__class" id="ex-class"></p>
-        <p class="explain__mode" id="ex-mode" hidden></p>
-        <p class="explain__text" id="ex-technical"></p>
-        <details class="explain__data" open>
-          <summary>Data in this step (JSON)</summary>
-          <pre id="ex-json">{}</pre>
-        </details>
+      <div class="explain">
+        <section class="ops" aria-live="polite" aria-labelledby="ex-step">
+          <p class="ops__label">What happens</p>
+          <h3 class="ops__step" id="ex-step">Waiting for the first step…</h3>
+          <p class="ops__what" id="ex-what"></p>
+          <p class="ops__now" id="ex-now" hidden><strong id="ex-now-label">In this order:</strong> <span id="ex-now-text"></span></p>
+        </section>
+        <section class="tech" aria-labelledby="tech-title">
+          <p class="tech__label" id="tech-title">In Java terms · for developers</p>
+          <p class="explain__term" id="ex-term"></p>
+          <p class="explain__class" id="ex-class"></p>
+          <p class="explain__mode" id="ex-mode" hidden></p>
+          <p class="explain__text" id="ex-technical"></p>
+          <details class="explain__data" open>
+            <summary>Data in this step (JSON)</summary>
+            <pre id="ex-json">{}</pre>
+          </details>
+        </section>
       </div>
     </div>
 
