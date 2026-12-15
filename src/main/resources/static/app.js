@@ -683,17 +683,26 @@
   function links() {
     document.querySelectorAll('[data-links]').forEach((box) => {
       box.textContent = '';
-      const add = (href, text, cls) => {
-        if (!href) return;
+      // External links open in a new tab: inside the iframe on another site they would otherwise load in the frame.
+      const add = (href, text, cls, label) => {
+        if (!href) return null;
         const a = document.createElement('a');
         a.href = href;
         a.className = 'btn ' + cls;
+        a.target = '_blank';
         a.rel = 'noopener';
         a.textContent = text;
+        if (label) a.setAttribute('aria-label', label);
         box.append(a);
+        return a;
       };
-      add(CONFIG.githubUrl, 'See it on GitHub', 'btn--primary');
-      add(CONFIG.donateUrl, 'Buy me a coffee', 'btn--ghost');
+      add(CONFIG.githubUrl, 'See it on GitHub', 'btn--primary', 'See it on GitHub (opens in a new tab)');
+      const coffee = add(CONFIG.donateUrl, 'Buy me a coffee', 'btn--ghost',
+        'Buy me a coffee: support this free demo (opens in a new tab)');
+      // Embedded on a site with Google Analytics: tell the page, which sends the event itself.
+      if (coffee && EMBED) {
+        coffee.addEventListener('click', () => window.parent.postMessage({ type: 'aod-support', url: CONFIG.donateUrl }, '*'));
+      }
       add(CONFIG.aiPagesUrl, 'AI automation for your shop', 'btn--ghost');
       box.hidden = !box.children.length;
     });
