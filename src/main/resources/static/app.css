@@ -360,8 +360,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .final__actions { margin: 16px 0; }
 
 @media (max-width: 960px) {
-  .run__cols { grid-template-columns: 1fr; }
-  .timeline { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; padding: 12px 10px; }
+  /* minmax(0, ...): the row of 11 step dots may never make the column wider than the screen */
+  .run__cols { grid-template-columns: minmax(0, 1fr); }
+  .timeline { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; padding: 12px 10px; }
   .timeline::before, .timeline::after { display: none; }
   .dot { padding: 0; }
   .dot__btn { justify-content: center; padding: 2px 0; }
@@ -380,6 +381,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 }
 @media (max-width: 560px) {
   .demo { padding-top: 28px; }
+  /* Narrow phones: the dots shrink to share the width (at most 26px each) */
+  .timeline { gap: 1px; padding: 10px 6px; }
+  .dot__n { width: 100%; max-width: 26px; height: auto; aspect-ratio: 1; font-size: 11px; }
   .final__sum { grid-template-columns: 1fr; gap: 0; }
   .final__sum dt { font-size: 13px; margin-top: 8px; }
 }
