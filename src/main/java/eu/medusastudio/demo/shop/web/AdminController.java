@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import eu.medusastudio.demo.config.DemoProperties;
 import eu.medusastudio.demo.core.ratelimit.TryLimiter;
-import eu.medusastudio.demo.shop.ai.AiBudget;
+import eu.medusastudio.demo.core.ai.AiBudget;
 import eu.medusastudio.demo.shop.repository.OrderRepository;
 import eu.medusastudio.demo.shop.repository.ProductRepository;
 

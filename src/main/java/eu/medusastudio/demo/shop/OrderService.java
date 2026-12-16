@@ -7,6 +7,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.stereotype.Service;
 
+import eu.medusastudio.demo.core.pipeline.StepPublisher;
+import eu.medusastudio.demo.core.ratelimit.DemoKind;
 import eu.medusastudio.demo.core.pipeline.StepStatus;
 import eu.medusastudio.demo.core.ratelimit.TryLimiter;
 import eu.medusastudio.demo.shop.model.DemoOrder;
@@ -48,7 +50,7 @@ public class OrderService {
 	public Placed place(OrderRequest request, String ipHash) {
 		// Step 2 first: a wrong product must not cost the visitor a try.
 		Product product = validator.validate(request);
-		int remaining = limiter.consume(ipHash);
+		int remaining = limiter.consume(ipHash, DemoKind.SHOP);
 
 		String id = "DEMO-" + nextId.incrementAndGet();
 		DemoOrder order = orders.save(

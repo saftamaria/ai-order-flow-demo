@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import eu.medusastudio.demo.config.DemoProperties;
 
 /**
- * "Two demo orders per visitor in 24 hours".
+ * "Two tries of each demo per visitor in 24 hours" (the shop, the logistics and the hotel demo count separately).
  *
  * The IP address is personal data (GDPR), so we keep only an HMAC fingerprint of it: the same address always
  * gives the same fingerprint, but without the secret key nobody can work back to the address. Fingerprints are
@@ -61,8 +61,8 @@ public class TryLimiter {
 		}
 	}
 
-	public int remaining(String ipHash) {
-		long used = tries.countByIpHashAndUsedAtAfter(ipHash, windowStart());
+	public int remaining(String ipHash, DemoKind demo) {
+		long used = tries.countByIpHashAndDemoAndUsedAtAfter(ipHash, demo, windowStart());
 		return (int) Math.max(0, props.perIpLimit() - used);
 	}
 
@@ -70,12 +70,12 @@ public class TryLimiter {
 	 * Uses one try, or throws when none is left. Synchronized, so two clicks arriving at the same moment
 	 * cannot both slip through.
 	 */
-	public synchronized int consume(String ipHash) {
-		if (remaining(ipHash) <= 0) {
+	public synchronized int consume(String ipHash, DemoKind demo) {
+		if (remaining(ipHash, demo) <= 0) {
 			throw new LimitReachedException(props.perIpLimit(), props.window());
 		}
-		tries.save(new TryRecord(ipHash, clock.instant()));
-		return remaining(ipHash);
+		tries.save(new TryRecord(ipHash, demo, clock.instant()));
+		return remaining(ipHash, demo);
 	}
 
 	public long usedInWindow() {

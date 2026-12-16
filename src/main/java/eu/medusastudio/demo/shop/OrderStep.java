@@ -1,7 +1,9 @@
 package eu.medusastudio.demo.shop;
 
+import eu.medusastudio.demo.core.pipeline.PipelineStep;
+
 /** The 11 steps of an order, in order. Each has its own class, so you can study them one at a time. */
-public enum OrderStep {
+public enum OrderStep implements PipelineStep {
 
 	RECEIVED(1, "Order received", "OrderController.create()"),
 	VALIDATED(2, "Validated", "OrderValidator.validate()"),
@@ -25,14 +27,17 @@ public enum OrderStep {
 		this.javaClass = javaClass;
 	}
 
+	@Override
 	public int number() {
 		return number;
 	}
 
+	@Override
 	public String title() {
 		return title;
 	}
 
+	@Override
 	public String javaClass() {
 		return javaClass;
 	}

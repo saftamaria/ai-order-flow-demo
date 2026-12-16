@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI logistics demo · a parcel abroad, a return and its Java backend</title>
+<meta name="description" content="Order a pretend skincare product, ship it to another country from a 3PL warehouse and watch a Java Spring Boot backend handle batches, VAT, customs and an AI returns agent, step by step.">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/logistics/logistics.css">
+</head>
+<body>
+<main class="demo" id="demo">
+  <header class="demo__head">
+    <p class="demo__kicker">Live demo · Java 21 · Spring Boot · REST + SSE</p>
+    <h1>Watch a parcel go abroad, and come back</h1>
+    <p class="demo__lead">Order a pretend skincare product for a customer in another country. Eleven steps run on a real server: the warehouse picks the batch that expires first, the invoice gets that country's VAT, the parcel ships, and after delivery an AI agent reads the customer's return message, in any language.</p>
+    <p class="demo__banner" role="note"><strong>Demo store.</strong> Meridian is a made-up brand: nothing is sold, shipped or paid, and the stock is invented.</p>
+  </header>
+
+  <section class="demo__wake" id="wake" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Waking up the demo server… On free hosting it sleeps when nobody uses it, so the first visit can take up to a minute.</p>
+  </section>
+
+  <section class="store" id="store" hidden aria-labelledby="store-caption">
+    <p class="caption" id="store-caption"><span>1</span> What the customer sees</p>
+    <div class="store__window">
+      <div class="store__bar">
+        <span class="store__logo">◐ Meridian <small>demo skincare</small></span>
+        <span class="store__cats" aria-hidden="true"><span>Creams</span><span>Serums</span><span>Sun care</span></span>
+        <span class="store__cart" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg></span>
+      </div>
+      <p class="store__crumbs">Home <span aria-hidden="true">/</span> Skincare <span aria-hidden="true">/</span> <span id="crumb">Creams</span> <span class="lgx__ships">Ships from our warehouse in the Netherlands to the UK and the EU</span></p>
+
+      <form id="ship-form" class="lgx" novalidate>
+        <div class="lgx__pick">
+          <fieldset>
+            <legend class="lgx__legend">Choose a product</legend>
+            <div id="products" class="lgx__products"></div>
+            <p class="field-error" data-for="productId"></p>
+          </fieldset>
+          <div class="lgx__batches">
+            <p class="lgx__batches-title">In the 3PL warehouse right now</p>
+            <ul id="batches"></ul>
+            <p class="lgx__batches-note" id="batches-note"></p>
+          </div>
+        </div>
+
+        <div class="pdp__buy lgx__buy">
+          <p class="pdp__price" id="p-price"></p>
+          <p class="lgx__vat" id="vat-note"></p>
+          <label class="field">
+            <span>Quantity</span>
+            <span class="stepper">
+              <button type="button" class="stepper__btn" data-step="-1" aria-label="One less">−</button>
+              <input type="number" name="quantity" id="quantity" min="1" max="5" value="2" required inputmode="numeric">
+              <button type="button" class="stepper__btn" data-step="1" aria-label="One more">+</button>
+            </span>
+            <span class="field-error" data-for="quantity"></span>
+          </label>
+          <div class="lgx__two">
+            <label class="field">
+              <span>Ship to</span>
+              <select name="destination" id="destination" required></select>
+              <span class="field-error" data-for="destination"></span>
+            </label>
+            <label class="field">
+              <span>Postcode</span>
+              <input type="text" name="postcode" id="postcode" maxlength="12" autocomplete="off" required>
+              <span class="field-error" data-for="postcode"></span>
+            </label>
+          </div>
+          <label class="field field--name">
+            <span class="field__row">Name for the order
+              <span class="nudge" aria-hidden="true">Type any name here <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+            <input type="text" name="customerName" id="customerName" maxlength="40" autocomplete="off" placeholder="e.g. Alex (a made-up one is fine)" required>
+            <span class="field-error" data-for="customerName"></span>
+          </label>
+          <div class="field lgx__msg">
+            <label for="returnMessage"><span class="lgx__msg-title">After delivery, the customer writes to the returns desk</span>
+              <span class="lgx__msg-sub">Any language. Pick an example or write your own.</span></label>
+            <div class="chips" id="chips" role="group" aria-label="Example messages"></div>
+            <textarea name="returnMessage" id="returnMessage" maxlength="280" rows="3" required></textarea>
+            <span class="lgx__count" id="msg-count" aria-live="polite"></span>
+            <span class="field-error" data-for="returnMessage"></span>
+          </div>
+          <button type="submit" id="place" class="btn btn--buy">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Place demo order
+          </button>
+          <p id="tries" class="pdp__tries" aria-live="polite"></p>
+          <p class="pdp__note">Demo store: nothing is sold, shipped or paid. <a class="privacy-link" href="https://medusa-studio.eu/en/privacy-policy/#live-demos" target="_blank" rel="noopener">How the demo uses your data</a></p>
+        </div>
+      </form>
+      <p class="store__hint" id="hint">A cracked jar gets a refund, a skin reaction goes to a person, a change of mind after opening is refused (hygiene). Or write your own message, in any language.</p>
+    </div>
+    <p class="shop__privacy">To keep the demo fair, each connection gets 2 runs of this demo per 24 hours. We do not store your IP address, only a one-way fingerprint of it, deleted after 24 hours together with the shipment and the message you wrote.</p>
+  </section>
+
+  <section class="limit" id="limit" hidden role="alert">
+    <h2 id="limit-title">You have used both tries of this demo from this connection.</h2>
+    <p id="limit-text"></p>
+    <p class="limit__links" data-links></p>
+  </section>
+
+  <section class="run" id="run" hidden aria-labelledby="run-caption">
+    <p class="caption" id="run-caption"><span>2</span> What the server does with the order</p>
+    <p class="run__thanks" id="thanks"></p>
+    <div class="run__cols">
+      <div class="dock" id="dock" data-act="0" aria-hidden="true">
+        <div class="dock__floor">
+          <div class="toast" id="toast"><span class="toast__icon">✓</span><span><strong>Saved</strong><small>INSERT INTO shipments</small></span></div>
+          <p class="banner" id="banner">Parcel sorted!</p>
+          <div class="rack" id="rack"></div>
+          <div class="invoice" id="invoice">
+            <span class="invoice__title">Invoice</span>
+            <span class="invoice__line" id="inv-net"></span>
+            <span class="invoice__line" id="inv-vat"></span>
+            <span class="invoice__total" id="inv-total"></span>
+            <span class="invoice__stamp" id="inv-stamp"></span>
+          </div>
+          <div class="belt"><span class="belt__parcel" id="belt-parcel"><span class="flag" id="belt-flag"></span></span></div>
+          <div class="door" id="door"><span class="door__knob"></span><span class="door__mat"></span><span class="door__parcel"><span class="flag" id="door-flag"></span></span><span class="door__sign">Delivered ✓</span></div>
+          <div class="van" id="van">
+            <svg viewBox="0 0 170 96" width="170" height="96">
+              <path d="M4 18a8 8 0 0 1 8-8h96v66H4z" fill="#e9e4fb"/>
+              <path d="M108 30h34l20 24v22h-54z" fill="#c9bff2"/>
+              <path d="M116 36h24l13 16h-37z" fill="#5d5390"/>
+              <rect x="4" y="62" width="158" height="14" fill="#a58cff"/>
+              <text x="56" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#3a3160" font-family="system-ui, sans-serif">DEMO</text>
+              <text x="56" y="58" text-anchor="middle" font-size="9" font-weight="700" fill="#6b6290" font-family="system-ui, sans-serif" letter-spacing="1">PARCEL EU</text>
+              <circle cx="36" cy="80" r="13" fill="#2c2840"/><circle cx="36" cy="80" r="5" fill="#8a84a3"/>
+              <circle cx="132" cy="80" r="13" fill="#2c2840"/><circle cx="132" cy="80" r="5" fill="#8a84a3"/>
+            </svg>
+            <span class="flag van__flag" id="van-flag"></span>
+            <span class="stamp" id="customs">Customs ✓</span>
+          </div>
+          <div class="note-card" id="note-card"><span class="note-card__lang" id="note-lang"></span><span class="note-card__text" id="note-text"></span></div>
+          <div class="robot" id="robot">
+            <span class="robot__thought" id="thought"></span>
+            <span class="robot__antenna"></span>
+            <span class="robot__head"><i></i><i></i><span class="robot__shades"></span></span>
+            <span class="robot__body"><span class="robot__ticket"></span><span class="robot__medal"></span></span>
+            <span class="robot__sheet"><svg viewBox="0 0 30 36" width="30" height="36"><path d="M7 19l6 6 11-13" fill="none" stroke="#1b8a4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="robot__parcel">BOX</span>
+            <span class="robot__arm robot__arm--l"></span><span class="robot__arm robot__arm--r"></span>
+            <span class="robot__phone"></span>
+            <span class="robot__wheel"></span>
+            <span class="robot__fx" id="robot-fx"></span>
+          </div>
+          <div class="floaters lgx-floaters" id="floaters"></div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <ol class="timeline" id="timeline"></ol>
+        <p class="steps__hint">Click or tap a finished step to play it again. The run waits a minute for you, then carries on.</p>
+        <p class="steps__pause" id="pause" role="status" hidden><span class="steps__msg"><span id="pause-text"></span><span id="pause-left" aria-hidden="true"></span>.</span> <button type="button" class="steps__go" id="pause-go">Continue now</button></p>
+      </div>
+
+      <div class="explain">
+        <section class="ops" aria-live="polite" aria-labelledby="ex-step">
+          <p class="ops__label">What happens</p>
+          <h3 class="ops__step" id="ex-step">Waiting for the first step…</h3>
+          <p class="ops__what" id="ex-what"></p>
+          <p class="ops__now" id="ex-now" hidden><strong id="ex-now-label">In this run:</strong> <span id="ex-now-text"></span></p>
+        </section>
+        <section class="tech" aria-labelledby="tech-title">
+          <p class="tech__label" id="tech-title">In Java terms · for developers</p>
+          <p class="explain__term" id="ex-term"></p>
+          <p class="explain__class" id="ex-class"></p>
+          <p class="explain__mode" id="ex-mode" hidden></p>
+          <p class="explain__text" id="ex-technical"></p>
+          <details class="explain__data" open>
+            <summary>Data in this step (JSON)</summary>
+            <pre id="ex-json">{}</pre>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <section class="final" id="final" hidden>
+      <h2 id="final-title">Shipment completed</h2>
+      <dl class="final__sum" id="final-sum"></dl>
+      <p class="final__note" id="final-note"></p>
+      <div class="final__actions" data-links></div>
+      <button type="button" class="btn btn--ghost" id="again">Ship another order</button>
+    </section>
+  </section>
+</main>
+<script src="/shared/demo-kit.js" defer></script>
+<script src="/logistics/logistics.js" defer></script>
+</body>
+</html>

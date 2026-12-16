@@ -16,6 +16,7 @@ import eu.medusastudio.demo.config.DemoProperties;
 import eu.medusastudio.demo.core.ai.AiDecision;
 import eu.medusastudio.demo.core.ai.AiMode;
 import eu.medusastudio.demo.core.ai.DecisionType;
+import eu.medusastudio.demo.core.pipeline.StepPublisher;
 import eu.medusastudio.demo.core.pipeline.StepStatus;
 import eu.medusastudio.demo.shop.ai.OrderFacts;
 import eu.medusastudio.demo.shop.ai.ShopRules;

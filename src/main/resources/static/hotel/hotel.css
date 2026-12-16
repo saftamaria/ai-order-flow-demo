@@ -1,0 +1,254 @@
+/* The hotel demo. It builds on /app.css (cavern colours, cards, timeline, robot, effects) and adds the light booking
+   form and the hotel scene that the robot acts out. */
+
+/* ---------- The booking form (light, like the shop window) ---------- */
+.bk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; padding: 24px; align-items: start; }
+.bk__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
+/* A fieldset is as wide as its widest line by default (min-inline-size: min-content): let it shrink on a phone */
+.bk fieldset { min-width: 0; min-inline-size: 0; }
+.bk__rooms legend, .bk__options legend, .bk__h { font-weight: 700; font-size: 15px; color: var(--ink); margin: 0 0 10px; }
+.bk__h span { font-weight: 500; color: var(--ink-2); }
+.bk__roomlist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.room {
+  position: relative; display: grid; gap: 4px; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.room:hover { border-color: var(--brand-2); }
+.room:has(input:checked) { border-color: var(--brand); background: #f4f1ff; }
+.room:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.room input { position: absolute; opacity: 0; }
+.room svg { width: 46px; height: 30px; color: var(--brand); }
+.room__name { font-weight: 700; font-size: 15px; }
+.room__meta { font-size: 13px; color: var(--ink-2); }
+.room__price { font-weight: 800; font-size: 17px; }
+.room__price small { font-weight: 500; font-size: 12px; color: var(--ink-2); }
+
+.bk__calnote { margin: -4px 0 10px; font-size: 13px; color: var(--ink-2); }
+.bk__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.day {
+  display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border: 1px solid var(--rule); border-radius: 9px; background: #fff;
+  color: var(--ink); font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer; min-width: 0;
+}
+.day b { font-size: 15px; }
+.day small { color: var(--good); font-weight: 700; white-space: nowrap; }
+.day.is-weekend { background: #faf8ff; }
+.day.is-low small { color: var(--low); }
+.day.is-full small { color: #d93636; }
+.day.is-in { background: #ece6ff; border-color: var(--brand-2); }
+.day.is-arrival { background: var(--brand); border-color: var(--brand); color: #fff; }
+.day.is-arrival small { color: #fff; }
+.day:hover { border-color: var(--brand-2); }
+.day:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+.bk__request textarea {
+  width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--brand-2); background: #fff; color: var(--ink);
+  font: inherit; resize: vertical; min-height: 78px;
+}
+.bk__request textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.bk__request .field__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+.bk__request .field__row small { font-weight: 500; color: var(--ink-2); }
+.bk__count { margin: 4px 0 0; font-size: 12px; color: var(--ink-2); text-align: right; }
+.bk__chipnote { margin: 6px 0 8px; font-size: 13px; color: var(--ink-2); }
+.bk__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 12px 6px 6px; border: 1px solid var(--rule);
+  border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; text-align: left;
+}
+.chip b { flex: none; display: grid; place-items: center; width: 26px; height: 22px; border-radius: 999px; background: #ece6ff;
+  color: var(--brand); font-size: 11px; letter-spacing: .04em; }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip:hover { border-color: var(--brand-2); }
+.chip[aria-pressed="true"] { border-color: var(--brand); background: #f4f1ff; }
+.chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.bk__box { border: 1px solid var(--rule); border-radius: 14px; padding: 20px; display: grid; gap: 14px; position: sticky; top: 16px; }
+.bk__price { font-size: 30px; font-weight: 800; margin: 0; color: var(--ink); letter-spacing: -.01em; }
+.bk__price small { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink-2); letter-spacing: 0; }
+.bk__pricenote { margin: -6px 0 0; font-size: 12.5px; color: #9a96ad; }
+.bk__row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; }
+.bk__box .field input, .bk__box select {
+  width: 100%; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid #d6d2e4; background: #fff; color: var(--ink); font: inherit;
+}
+.bk__box .field input:focus, .bk__box select:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.bk__box .stepper input { border: 0; border-radius: 0; text-align: center; -moz-appearance: textfield; appearance: textfield; padding-left: 0; padding-right: 0; }
+.bk__box .stepper { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+.bk__options legend { margin-bottom: 6px; }
+.opt { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; cursor: pointer; }
+.opt input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+.opt span { flex: 1; }
+.opt small { color: var(--ink-2); white-space: nowrap; }
+.bk__box .field--name input:placeholder-shown { border-color: var(--brand-2); animation: ring 1.8s ease-out infinite; }
+
+@media (max-width: 900px) {
+  .bk { grid-template-columns: minmax(0, 1fr); }
+  .bk__box { position: static; }
+}
+@media (max-width: 560px) {
+  .bk { padding: 16px; gap: 18px; }
+  .bk__roomlist { grid-template-columns: minmax(0, 1fr); }
+  .room { grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+  .room svg { grid-row: span 2; }
+  .room__price { grid-column: 3; grid-row: 1 / span 2; text-align: right; }
+  .room__price small { display: block; }
+  .bk__box { padding: 16px 14px; }
+  .bk__row { grid-template-columns: minmax(0, 1fr); }
+  .opt small { white-space: normal; text-align: right; max-width: 48%; }
+  .bk__days { gap: 3px; }
+  .day { padding: 5px 0; font-size: 11px; }
+  .day b { font-size: 13px; }
+  .day small { font-size: 10px; }
+}
+
+/* ---------- The hotel scene ---------- */
+.hstage {
+  padding: 16px; position: relative; overflow: hidden; min-height: 420px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(10px);
+}
+.hstage__floor { position: relative; height: 380px; border-bottom: 2px solid rgba(255, 255, 255, .12); }
+.hstage .robot { left: 42%; }
+
+/* Everything but the robot is hidden until its step */
+.cal, .note, .badge, .bill, .cart, .door, .keycard, .mail, .stars {
+  position: absolute; opacity: 0; transition: opacity .35s, transform .5s cubic-bezier(.3, 1.3, .5, 1);
+}
+
+/* 4: the room calendar, one row per channel, all fed by the same row of the database */
+.cal {
+  --cols: 7; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 74px repeat(var(--cols), minmax(0, 1fr)); gap: 3px;
+  padding: 10px; border-radius: 12px; background: rgba(12, 10, 24, .75); border: 1px solid var(--line); font-size: 12px;
+}
+.cal__h { color: var(--muted); text-align: center; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.cal__h b { display: block; color: var(--text); font-size: 12px; }
+.cal__ch { color: var(--text); font-weight: 700; font-size: 11.5px; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal__c {
+  display: grid; place-items: center; height: 28px; border-radius: 6px; background: rgba(255, 255, 255, .07); color: var(--text);
+  font-weight: 700; transition: background .4s, color .4s, transform .3s;
+}
+.cal__c.is-stay { box-shadow: inset 0 0 0 1.5px rgba(165, 140, 255, .7); }
+.cal__c.is-held { background: var(--accent); color: #1a1035; transform: scale(1.06); }
+.cal__c.is-zero { background: var(--bad); color: #2b0707; }
+.cal__c.is-full { background: rgba(255, 107, 107, .25); color: #ffc9c9; }
+.hstage[data-act="4"] .cal { opacity: 1; }
+.hstage[data-act="4"] .robot { left: 60%; }
+.hstage[data-act="4"] .robot__arm--l { animation: point .9s ease-in-out infinite alternate; }
+
+/* 5: the linen cart fills up, one column per night */
+.cart { left: 6%; bottom: 0; width: 150px; height: 150px; }
+.cart__base { position: absolute; left: 0; right: 0; bottom: 14px; height: 10px; border-radius: 3px; background: #8a84a3; }
+.cart__base::before { content: ""; position: absolute; right: -6px; bottom: 8px; width: 6px; height: 70px; border-radius: 3px; background: #8a84a3; }
+.cart__wheel { position: absolute; bottom: 0; width: 16px; height: 16px; border-radius: 50%; background: #2c2840; border: 3px solid #4a4560; }
+.cart__wheel--l { left: 12px; } .cart__wheel--r { right: 12px; }
+.cart__stack { position: absolute; left: 6px; right: 6px; bottom: 24px; display: flex; gap: 3px; align-items: flex-end; height: 120px; }
+.cart__col { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+.cart__item { height: 11px; border-radius: 3px; animation: drop .35s cubic-bezier(.3, 1.5, .5, 1) both; }
+.cart__item--towel { background: #f4f2ff; } .cart__item--linen { background: #9fd8ff; } .cart__item--kit { height: 8px; background: #ffd166; width: 70%; }
+.cart__item--breakfast { height: 8px; background: #ffb35c; width: 50%; }
+@keyframes drop { from { transform: translateY(-60px); opacity: 0; } }
+.hstage[data-act="5"] .cart { opacity: 1; }
+.hstage[data-act="5"] .robot { left: 40%; }
+.hstage[data-act="5"] .robot__arm--l { animation: lift .5s ease-in-out infinite alternate; }
+
+/* 6 and 10: the bill, line by line */
+.bill {
+  right: 2%; top: 0; width: 52%; max-width: 250px; padding: 10px 12px 12px; border-radius: 6px 6px 2px 2px; background: #fffdf6;
+  color: #1b1830; font-size: 11.5px; line-height: 1.35; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7);
+}
+.bill__head { display: block; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.bill__lines { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.bill__line { display: flex; justify-content: space-between; gap: 8px; min-width: 0; animation: appear .3s both; }
+.bill__line span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bill__line span:last-child { flex: none; }
+.bill__line.is-tax { color: #6b6785; }
+.bill__total { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 5px; border-top: 1.5px dashed #b9b4cc; font-weight: 800; font-size: 13px; opacity: 0; }
+.bill__total.is-on { opacity: 1; animation: appear .4s both; }
+.hstage[data-act="6"] .bill, .hstage[data-act="10"] .bill { opacity: 1; }
+.hstage[data-act="6"] .robot { left: 16%; }
+.hstage[data-act="6"] .robot__arm--r { animation: write .16s ease-in-out 10 alternate both; }
+.hstage[data-act="10"] .robot { left: 16%; }
+
+/* 7: the request on a note, the robot thinks, then a badge with the decision */
+.note {
+  left: 2%; top: 0; width: 56%; max-width: 270px; padding: 10px 12px; border-radius: 4px; background: #fff3a8; color: #2a2410;
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .7); rotate: -2deg; font-size: 13px; line-height: 1.4;
+}
+.note__label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a7a20; margin-bottom: 4px; }
+.note__text { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.badge {
+  right: 3%; top: 110px; display: grid; justify-items: center; gap: 6px; width: 150px; padding: 12px 10px; border-radius: 16px;
+  background: #fff; color: #1b1830; text-align: center; transform: scale(.4);
+  box-shadow: 0 0 0 4px rgba(165, 140, 255, .4), 0 18px 34px -14px rgba(0, 0, 0, .8);
+}
+.badge__icon { font-size: 34px; line-height: 1; }
+.badge__text { font-weight: 800; font-size: 13px; line-height: 1.25; }
+.badge.is-desk { box-shadow: 0 0 0 4px rgba(255, 179, 92, .55), 0 18px 34px -14px rgba(0, 0, 0, .8); }
+.badge.is-on { opacity: 1; transform: none; }
+.hstage[data-act="7"] .note { opacity: 1; }
+.hstage[data-act="7"] .robot { left: 30%; }
+.hstage[data-act="7"] .robot__head { background: #efeaff; box-shadow: 0 0 22px 6px rgba(165, 140, 255, .75); }
+.hstage[data-act="7"] .robot__antenna::after { background: var(--accent-2); box-shadow: 0 0 18px var(--accent-2); animation: spin 1.2s linear infinite; }
+.hstage[data-act="7"][data-phase="running"] .robot__arm--r { transform: rotate(-165deg); }
+
+/* 8: the key card and the confirmation e-mail */
+.keycard {
+  left: calc(42% + 58px); bottom: 64px; width: 64px; height: 42px; padding: 6px; border-radius: 6px; color: #fff; transform: translateX(-30px) rotate(-12deg) scale(.6);
+  background: linear-gradient(135deg, #8f74ff, #3c2a9e); font: 800 10px/1.1 system-ui, sans-serif; letter-spacing: .12em;
+}
+.keycard small { display: block; margin-top: 10px; font-size: 9px; letter-spacing: .04em; opacity: .85; }
+.mail { left: calc(42% + 70px); bottom: 150px; width: 44px; height: 30px; border-radius: 3px; background: #fff; }
+.mail span { position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49%, #a58cff 50%, transparent 53%),
+  linear-gradient(to bottom left, transparent 49%, #a58cff 50%, transparent 53%); background-size: 100% 60%; background-repeat: no-repeat; }
+.hstage[data-act="8"] .keycard { opacity: 1; transform: rotate(-8deg); transition-delay: .3s; }
+.hstage[data-act="8"] .robot__arm--r { transform: rotate(-70deg); }
+.hstage[data-act="8"] .mail { animation: send 2.2s 1.4s ease-in both; }
+@keyframes send { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(170px, -150px) scale(.5) rotate(20deg); } }
+
+/* 9: housekeeping pushes the cart to the room door, which sparkles */
+.door { right: 8%; bottom: 0; width: 74px; height: 140px; border-radius: 6px 6px 0 0; background: linear-gradient(#6e5aa8, #4b3d7a); box-shadow: inset 0 0 0 5px #3a2f62; }
+.door__num { position: absolute; left: 50%; top: 16px; translate: -50% 0; padding: 2px 6px; border-radius: 4px; background: #f2c230; color: #1b1830; font: 800 12px/1.2 system-ui, sans-serif; }
+.door__knob { position: absolute; right: 10px; top: 72px; width: 9px; height: 9px; border-radius: 50%; background: #f2c230; }
+.hstage[data-act="9"] .door, .hstage[data-act="9"] .cart { opacity: 1; }
+.hstage[data-act="9"] .cart { left: 2%; animation: push 2.4s .4s ease-in-out both; }
+@keyframes push { to { left: calc(92% - 74px - 160px); } }
+.hstage[data-act="9"] .robot { animation: push-robot 2.4s .4s ease-in-out both; }
+@keyframes push-robot { from { left: 26%; } to { left: calc(92% - 74px - 70px); } }
+.hstage[data-act="9"] .robot__arm--l, .hstage[data-act="9"] .robot__arm--r { transform: rotate(80deg); }
+.fx-sparkle { position: absolute; left: var(--x); top: var(--y); color: #ffe27a; font-size: 20px; animation: sparkle 1.1s ease-out forwards; text-shadow: 0 0 10px rgba(255, 226, 122, .8); }
+@keyframes sparkle { 0% { scale: 0; opacity: 0; } 40% { scale: 1.2; opacity: 1; } 100% { scale: .4; opacity: 0; rotate: 90deg; } }
+.sparkles { position: absolute; right: 8%; bottom: 0; width: 74px; height: 140px; pointer-events: none; z-index: 4; }
+
+/* 10: check-out; the review stars light up one by one */
+.stars { left: 4%; bottom: 150px; display: flex; gap: 4px; font-size: 26px; color: #4a4560; }
+.stars span.is-on { color: #ffd166; animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); text-shadow: 0 0 12px rgba(255, 209, 102, .7); }
+.hstage[data-act="10"] .stars { opacity: 1; }
+.hstage[data-act="10"] .robot__arm--l { transform: rotate(150deg); }
+
+/* 1-3, as in the shop */
+.hstage[data-act="1"] .robot { animation: hop .45s ease-in-out 2; }
+.hstage[data-act="1"] .robot__ticket, .hstage[data-act="3"] .robot__ticket { opacity: 1; }
+.hstage[data-act="1"] .robot__arm--l { transform: rotate(150deg); }
+.hstage[data-act="1"] .robot__arm--r { transform: rotate(-150deg); }
+.hstage[data-act="2"] .robot__sheet { animation: appear .4s both; }
+.hstage[data-act="2"] .robot__sheet path { animation: draw .5s 1s ease-out forwards; }
+.hstage[data-act="2"] .robot__arm--l { transform: rotate(-35deg); }
+.hstage[data-act="2"] .robot__arm--r { animation: write .16s ease-in-out 8 alternate both; }
+.hstage[data-act="3"] .toast { animation: toast .55s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+.hstage[data-act="3"] .robot__arm--r { transform: rotate(-140deg); }
+
+/* 11: confetti and a banner, or the front desk takes over */
+.hstage[data-won] .robot__shades { animation: shades .6s .3s cubic-bezier(.3, 1.5, .5, 1) both; }
+.hstage[data-won] .robot__medal { animation: shades .6s .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+.hstage[data-won] .banner { animation: banner .7s 1.1s cubic-bezier(.3, 1.6, .5, 1) both; }
+.hstage[data-won] .robot__arm--r { animation: wave .45s ease-in-out 6 alternate; }
+.hstage[data-hold] .robot__arm--l { transform: rotate(155deg); }
+.hstage[data-desk] .badge { opacity: 1; transform: none; }
+
+@media (max-width: 960px) {
+  .hstage { min-height: 0; }
+  .hstage__floor { zoom: .72; }
+}
+@media (max-width: 560px) {
+  .hstage { padding: 12px; }
+  .hstage__floor { zoom: .6; }
+}
+

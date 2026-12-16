@@ -35,12 +35,15 @@ class TryLimiterTest {
 		String me = limiter.fingerprint("198.51.100.1");
 		String other = limiter.fingerprint("198.51.100.2");
 
-		assertThat(limiter.consume(me)).isEqualTo(1);
-		assertThat(limiter.consume(me)).isZero();
-		assertThatThrownBy(() -> limiter.consume(me)).isInstanceOf(LimitReachedException.class);
-		assertThat(limiter.remaining(other)).isEqualTo(2);
+		assertThat(limiter.consume(me, DemoKind.SHOP)).isEqualTo(1);
+		assertThat(limiter.consume(me, DemoKind.SHOP)).isZero();
+		assertThatThrownBy(() -> limiter.consume(me, DemoKind.SHOP)).isInstanceOf(LimitReachedException.class);
+		assertThat(limiter.remaining(other, DemoKind.SHOP)).isEqualTo(2);
+		// Each demo counts its own tries.
+		assertThat(limiter.remaining(me, DemoKind.HOTEL)).isEqualTo(2);
+		assertThat(limiter.remaining(me, DemoKind.LOGISTICS)).isEqualTo(2);
 
 		clock.advance(Duration.ofHours(24).plusMinutes(1));
-		assertThat(limiter.remaining(me)).isEqualTo(2);
+		assertThat(limiter.remaining(me, DemoKind.SHOP)).isEqualTo(2);
 	}
 }

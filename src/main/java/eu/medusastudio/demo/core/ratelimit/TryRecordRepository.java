@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Spring Data writes the SQL for these methods from their names. */
 public interface TryRecordRepository extends JpaRepository<TryRecord, Long> {
 
-	long countByIpHashAndUsedAtAfter(String ipHash, Instant after);
+	long countByIpHashAndDemoAndUsedAtAfter(String ipHash, DemoKind demo, Instant after);
 
 	long countByUsedAtAfter(Instant after);
 

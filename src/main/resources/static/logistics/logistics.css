@@ -1,0 +1,269 @@
+/* The logistics demo (Project Meridian). It builds on /app.css: the same dark panel, cards, robot and effects.
+   Only the store window and the 3PL warehouse scene are new. No external fonts or images. */
+
+/* ---------- The store window (light) ---------- */
+.lgx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 28px; padding: 24px; align-items: start; }
+.lgx__ships { margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: #eef7f1; color: #1b6b3e; font-size: 12px; white-space: nowrap; }
+.lgx__legend { font-weight: 600; font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+.lgx__products { display: grid; gap: 10px; }
+.lgx .pick { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.pick__size { display: block; font-size: 13px; color: var(--ink-2); font-weight: 400; }
+
+/* A product drawn in CSS: a jar, a bottle or a tube */
+.pack { position: relative; width: 52px; height: 52px; border-radius: 10px; background: linear-gradient(160deg, #f4efe6, #e7dccb); }
+.pack::before, .pack::after { content: ""; position: absolute; left: 50%; translate: -50% 0; }
+.pack--jar::before { bottom: 9px; width: 32px; height: 22px; border-radius: 5px 5px 8px 8px; background: #fbfaf7; box-shadow: inset 0 -5px 0 #e9d9c4, 0 1px 2px rgba(0, 0, 0, .15); }
+.pack--jar::after { bottom: 30px; width: 34px; height: 9px; border-radius: 4px; background: #7a5cf0; }
+.pack--bottle::before { bottom: 7px; width: 20px; height: 28px; border-radius: 6px; background: #c9a46a; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .12); }
+.pack--bottle::after { bottom: 35px; width: 8px; height: 11px; border-radius: 3px 3px 1px 1px; background: #2c2840; }
+.pack--tube::before { bottom: 7px; width: 18px; height: 34px; border-radius: 3px 3px 7px 7px; background: linear-gradient(#ffd166 0 30%, #fff 30%); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.pack--tube::after { bottom: 40px; width: 22px; height: 5px; border-radius: 2px; background: #e0a800; }
+
+.lgx__batches { margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: #f7f5fd; border: 1px solid var(--rule); }
+.lgx__batches-title { margin: 0 0 8px; font-weight: 700; font-size: 14px; color: var(--ink); }
+.lgx__batches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lgx__batches li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14px; }
+.lgx__batches code { font: 700 13px/1.3 ui-monospace, Consolas, monospace; color: var(--brand); }
+.lgx__batches .is-out { color: #b4452f; }
+.lgx__batches-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+
+.lgx__before { font-size: 14px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.lgx__vat { margin: -6px 0 0; font-size: 14px; color: var(--ink-2); }
+.lgx__two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+.lgx__buy select, .lgx__buy textarea {
+  width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #d6d2e4; background: #fff; color: var(--ink); font: inherit;
+}
+.lgx__buy select:focus, .lgx__buy textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.lgx__buy textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+.lgx__msg { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--rule); }
+.lgx__msg-title { display: block; font-weight: 700; }
+.lgx__msg-sub { display: block; font-size: 13px; color: var(--ink-2); }
+.lgx__count { font-size: 12px; color: #9a96ad; text-align: right; margin-top: -4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px 5px 5px; border-radius: 999px;
+  border: 1px solid #d6d2e4; background: #fff; color: var(--ink); font: 500 13px/1.2 system-ui, sans-serif; cursor: pointer; text-align: left;
+}
+.chip b { flex: none; padding: 2px 6px; border-radius: 999px; background: #ece8fb; color: var(--brand); font-size: 11px; letter-spacing: .04em; }
+.chip:hover { border-color: var(--brand-2); }
+.chip[aria-pressed="true"] { border-color: var(--brand); background: #f4f1ff; }
+.chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .lgx { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 20px; }
+  .lgx__buy { position: static; }
+  .lgx__ships { display: none; }
+}
+@media (max-width: 400px) {
+  .lgx__two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- The 3PL warehouse scene ---------- */
+.dock {
+  padding: 16px; position: relative; overflow: hidden; min-height: 420px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(10px);
+}
+.dock__floor { position: relative; height: 380px; border-bottom: 2px solid rgba(255, 255, 255, .12); }
+.dock .robot { left: 44%; }
+
+/* The rack: one batch per shelf, the one that expires first at the top */
+.rack { position: absolute; left: 2%; bottom: 0; width: 34%; height: 270px; display: grid; grid-template-rows: repeat(3, 1fr);
+  border-left: 4px solid #3a3550; border-right: 4px solid #3a3550; }
+.rack__row { position: relative; display: flex; align-items: flex-end; justify-content: center; border-bottom: 4px solid #3a3550; }
+.bbox {
+  position: relative; width: 82%; height: 62px; margin-bottom: 2px; border-radius: 3px; background: linear-gradient(#b48a5a, #8d6a42);
+  display: grid; place-content: center; gap: 2px; text-align: center; transition: transform .3s, box-shadow .3s, opacity .3s;
+}
+.bbox__code { justify-self: center; padding: 1px 6px; border-radius: 3px; background: #fff; color: #1b1830; font: 800 11px/1.3 ui-monospace, Consolas, monospace; }
+.bbox__exp { color: #fff6e6; font: 700 11px/1.2 system-ui, sans-serif; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.bbox__n {
+  position: absolute; right: -8px; top: -10px; min-width: 24px; padding: 3px 6px; border-radius: 999px; background: #fff; color: #1b1830;
+  font: 800 12px/1 system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 3px rgba(111, 214, 255, .55);
+}
+.bbox__tag {
+  position: absolute; left: -6px; top: -9px; padding: 2px 6px; border-radius: 4px; background: var(--bad); color: #fff;
+  font: 800 9.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; rotate: -6deg; display: none;
+}
+.bbox.is-outlet { filter: saturate(.45) brightness(.8); }
+.bbox.is-outlet .bbox__tag { display: block; }
+.bbox.is-look { box-shadow: 0 0 0 3px var(--accent-2), 0 0 18px rgba(111, 214, 255, .6); transform: translateY(-3px); }
+.bbox.is-pick { box-shadow: 0 0 0 3px var(--ok), 0 0 18px rgba(95, 211, 154, .6); }
+.bbox.is-skip { box-shadow: 0 0 0 3px var(--bad); animation: nope .12s 4 alternate; }
+@keyframes nope { from { translate: -3px 0; } to { translate: 3px 0; } }
+
+/* The invoice that the printer pushes out in step 5 */
+.invoice {
+  position: absolute; z-index: 3; left: 40%; top: 18px; width: 136px; padding: 10px 10px 12px; border-radius: 4px; background: #fff; color: #1b1830;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); display: grid; gap: 3px; opacity: 0; font: 600 11px/1.3 system-ui, sans-serif;
+}
+.invoice__title { font-weight: 900; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #5f43e6; }
+.invoice__line { color: #5b5774; }
+.invoice__total { margin-top: 3px; padding-top: 4px; border-top: 1px solid #e6e3ef; font-weight: 900; font-size: 14px; }
+.invoice__stamp {
+  position: absolute; right: -14px; top: 26px; padding: 3px 7px; border: 2px solid #d93636; border-radius: 6px; color: #d93636;
+  font: 900 12px/1 system-ui, sans-serif; rotate: 14deg; background: rgba(255, 255, 255, .85); opacity: 0;
+}
+
+/* The conveyor to the loading bay */
+.belt { position: absolute; right: 2%; bottom: 0; width: 40%; height: 22px; border-radius: 11px;
+  background: repeating-linear-gradient(90deg, #2c2840 0 14px, #3a3550 14px 28px); }
+.belt__parcel {
+  position: absolute; left: 4%; bottom: 22px; width: 46px; height: 34px; border-radius: 3px; background: linear-gradient(#c9a06e, #9b7447); opacity: 0;
+}
+.belt__parcel .flag { position: absolute; left: 8px; top: 9px; }
+
+/* Flags, drawn in CSS: 20 x 13 px */
+.flag { display: inline-block; width: 20px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); background: #888; }
+.flag[data-c="DE"] { background: linear-gradient(#000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+.flag[data-c="FR"] { background: linear-gradient(90deg, #0055a4 0 33.3%, #fff 33.3% 66.6%, #ef4135 66.6%); }
+.flag[data-c="IT"] { background: linear-gradient(90deg, #009246 0 33.3%, #fff 33.3% 66.6%, #ce2b37 66.6%); }
+.flag[data-c="IE"] { background: linear-gradient(90deg, #169b62 0 33.3%, #fff 33.3% 66.6%, #ff883e 66.6%); }
+.flag[data-c="RO"] { background: linear-gradient(90deg, #002b7f 0 33.3%, #fcd116 33.3% 66.6%, #ce1126 66.6%); }
+.flag[data-c="NL"] { background: linear-gradient(#ae1c28 0 33.3%, #fff 33.3% 66.6%, #21468b 66.6%); }
+.flag[data-c="PL"] { background: linear-gradient(#fff 0 50%, #dc143c 50%); }
+.flag[data-c="ES"] { background: linear-gradient(#aa151b 0 25%, #f1bf00 25% 75%, #aa151b 75%); }
+.flag[data-c="UK"] {
+  background:
+    linear-gradient(#c8102e, #c8102e) center / 100% 3px no-repeat,
+    linear-gradient(#c8102e, #c8102e) center / 3px 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 5px no-repeat,
+    linear-gradient(#fff, #fff) center / 5px 100% no-repeat,
+    linear-gradient(33deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-33deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    #012169;
+}
+
+/* The van comes in step 7 (the shape and its base position come from /app.css) */
+.van__flag { position: absolute; left: 14px; top: 22px; }
+.dock[data-van="in"] .van { transform: none; }
+.dock[data-van="in"] .van::before { animation: beep 1.3s .2s both; }
+.dock[data-van="gone"] .van { transform: translateX(160%); transition: transform 1.2s cubic-bezier(.6, 0, .9, .4); }
+.stamp {
+  position: absolute; left: -34px; top: -44px; padding: 4px 9px; border: 3px solid var(--ok); border-radius: 8px; color: var(--ok);
+  font: 900 15px/1 system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; background: rgba(11, 10, 18, .85); opacity: 0; rotate: -8deg;
+}
+.dock[data-customs] .stamp { animation: stamp .45s .9s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes stamp { from { opacity: 0; scale: 2.4; } to { opacity: 1; scale: 1; } }
+
+/* The customer's door, from step 8 */
+.door {
+  position: absolute; right: 4%; bottom: 0; width: 76px; height: 150px; border-radius: 6px 6px 0 0; opacity: 0; transition: opacity .5s;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 12%), linear-gradient(#5d4a8f, #463870); border: 5px solid #2c2840; border-bottom: 0;
+}
+.door__knob { position: absolute; right: 9px; top: 74px; width: 9px; height: 9px; border-radius: 50%; background: #ffd166; }
+.door__mat { position: absolute; left: -16px; right: -16px; bottom: -2px; height: 6px; border-radius: 3px; background: #7a6a55; }
+.door__parcel { position: absolute; left: -44px; bottom: 0; width: 44px; height: 32px; border-radius: 3px; background: linear-gradient(#c9a06e, #9b7447); opacity: 0; }
+.door__parcel .flag { position: absolute; left: 7px; top: 8px; }
+.door__sign {
+  position: absolute; right: -6px; top: -34px; padding: 4px 9px; border-radius: 8px; background: var(--ok); color: #0b2a1b; white-space: nowrap;
+  font: 800 12px/1.2 system-ui, sans-serif; opacity: 0;
+}
+
+/* The customer's message, step 9 onwards. Filled with textContent. */
+.note-card {
+  position: absolute; z-index: 4; left: 36%; right: 2%; top: 10px; padding: 10px 12px 11px; border-radius: 12px 12px 12px 3px;
+  background: #fff; color: #1b1830; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); opacity: 0; transform-origin: 0 100%;
+}
+.note-card__lang { display: inline-block; margin: 0 0 5px; padding: 2px 7px; border-radius: 999px; background: #ece8fb; color: #5f43e6; font: 800 11px/1.3 system-ui, sans-serif; letter-spacing: .05em; }
+.note-card__text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+  font: 500 13.5px/1.4 system-ui, sans-serif; overflow-wrap: anywhere;
+}
+
+/* Short-lived effects of this scene */
+.lgx-floaters { left: 2%; width: 34%; bottom: 150px; }
+.floater.is-plus { color: var(--ok); }
+.fx-letter {
+  position: absolute; right: 8%; bottom: 120px; z-index: 5; width: 38px; height: 26px; border-radius: 3px; background: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .4); animation: letter 1.4s cubic-bezier(.4, 0, .3, 1) forwards;
+}
+.fx-letter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(32deg, transparent 49%, #a58cff 50% 54%, transparent 55%), linear-gradient(-32deg, transparent 49%, #a58cff 50% 54%, transparent 55%); background-size: 100% 60%; background-repeat: no-repeat; }
+@keyframes letter { 0% { transform: translate(0, 0) rotate(-10deg) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), -80px) rotate(8deg) scale(1); opacity: 0; } }
+.fx-box {
+  position: absolute; left: 10px; top: 56px; width: 40px; height: 28px; border-radius: 3px; background: linear-gradient(#c9a06e, #9b7447);
+  animation: to-shelf 1.1s cubic-bezier(.4, 0, .3, 1) forwards;
+}
+@keyframes to-shelf { 0% { transform: translate(0, 0); opacity: 1; } 60% { transform: translate(var(--dx), -90px) rotate(-12deg); opacity: 1; } 100% { transform: translate(var(--dx), -40px) scale(.6); opacity: 0; } }
+.fx-badge {
+  position: absolute; left: 50%; top: -56px; translate: -50% 0; z-index: 6; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  font: 900 15px/1.2 system-ui, sans-serif; color: #0b2a1b; background: var(--ok); box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .7);
+  animation: bang .5s cubic-bezier(.3, 1.7, .5, 1) both;
+}
+.fx-badge.is-warn { background: var(--warn); color: #3a2205; }
+.fx-badge.is-bad { background: var(--bad); color: #fff; }
+
+/* ---------- Step by step: where the robot stands and what it does ---------- */
+/* 1 Order received */
+.dock[data-act="1"] .robot { animation: hop .45s ease-in-out 2; }
+.dock[data-act="1"] .robot__ticket { opacity: 1; }
+.dock[data-act="1"] .robot__arm--l { transform: rotate(150deg); }
+.dock[data-act="1"] .robot__arm--r { transform: rotate(-150deg); }
+/* 2 Checked: a tick on the sheet */
+.dock[data-act="2"] .robot__sheet { animation: appear .4s both; }
+.dock[data-act="2"] .robot__sheet path { animation: draw .5s 1s ease-out forwards; }
+.dock[data-act="2"] .robot__arm--l { transform: rotate(-35deg); }
+.dock[data-act="2"] .robot__arm--r { animation: write .16s ease-in-out 8 alternate both; }
+/* 3 Saved */
+.dock[data-act="3"] .toast { animation: toast .55s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+.dock[data-act="3"] .robot__arm--r { transform: rotate(-140deg); }
+/* 4 FEFO: the robot goes to the rack and points at the batches, oldest first */
+.dock[data-act="4"] .robot, .dock[data-act="11"][data-restock] .robot { left: 37%; }
+.dock[data-act="4"] .robot__arm--l { animation: point .9s ease-in-out infinite alternate; }
+/* 5 Invoice */
+.dock[data-act="5"] .invoice { animation: print .7s .2s ease-out both; }
+.dock[data-act="5"] .invoice__stamp { animation: stamp .4s 1.4s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes print { from { opacity: 0; transform: translateY(30px) scaleY(.2); transform-origin: bottom; } to { opacity: 1; transform: none; } }
+.dock[data-act="5"] .robot__arm--r { transform: rotate(-120deg); }
+/* 6 Handed to the 3PL: phone call, the parcel rides the belt */
+.dock[data-act="6"] .robot { left: 52%; }
+.dock[data-act="6"] .robot__phone { opacity: 1; transition: opacity .3s .3s; }
+.dock[data-act="6"] .robot__arm--r { transform: rotate(160deg); }
+.dock[data-act="6"] .belt__parcel { animation: ride 2.6s .6s ease-in-out both; }
+@keyframes ride { 0% { opacity: 0; left: 4%; } 12% { opacity: 1; } 100% { opacity: 1; left: calc(96% - 46px); } }
+.dock[data-act="6"] .belt { background-size: 28px 100%; animation: belt .5s linear 6; }
+@keyframes belt { to { background-position: 28px 0; } }
+/* 7 Shipped */
+.dock[data-act="7"] .belt__parcel { opacity: 1; left: calc(96% - 46px); }
+.dock[data-act="7"][data-ship] .belt__parcel { opacity: 0; }
+.dock[data-act="7"][data-ship] .robot__parcel { opacity: 1; }
+.dock[data-act="7"][data-ship] .robot__arm--l { transform: rotate(-30deg); }
+.dock[data-act="7"][data-ship] .robot__arm--r { transform: rotate(30deg); }
+.dock[data-act="7"][data-ship="load"] .robot, .dock[data-act="7"][data-ship="loaded"] .robot { left: max(24%, calc(98% - 236px)); }
+.dock[data-act="7"][data-ship="loaded"] .robot__parcel { animation: into-van .45s ease-in forwards; }
+/* 8 Delivered: the door, the parcel on the mat */
+.dock[data-act="8"] .door, .dock[data-act="9"] .door { opacity: 1; }
+.dock[data-act="8"] .door__parcel { animation: appear .4s .6s both; }
+.dock[data-act="8"] .door__sign { animation: toast .5s 1.1s cubic-bezier(.3, 1.4, .5, 1) both; }
+.dock[data-act="8"] .belt, .dock[data-act="9"] .belt { opacity: .25; }
+.dock[data-act="8"] .robot__arm--r { transform: rotate(-138deg); }
+/* 9 The message comes in */
+.dock[data-act="9"] .note-card, .dock[data-act="10"] .note-card { opacity: 1; }
+.dock[data-act="9"] .note-card { animation: msg-in .55s 1.2s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes msg-in { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+.dock[data-act="9"] .robot__arm--l { transform: rotate(120deg); }
+/* 10 AI returns agent */
+.dock[data-act="10"] .robot__head { background: #efeaff; box-shadow: 0 0 22px 6px rgba(165, 140, 255, .75); }
+.dock[data-act="10"] .robot__antenna::after { background: var(--accent-2); box-shadow: 0 0 18px var(--accent-2); animation: spin 1.2s linear infinite; }
+.dock[data-act="10"][data-phase="running"] .robot__arm--r { transform: rotate(-165deg); }
+.dock[data-act="10"] .note-card { opacity: .55; }
+/* 11 Completed */
+.dock[data-act="11"][data-refund] .robot__arm--l { transform: rotate(-58deg); }
+.dock[data-act="11"][data-refund] .robot__arm--r { animation: rub .14s ease-in-out infinite alternate; }
+.dock[data-act="11"][data-ship="again"] .van { transform: none; }
+.dock[data-act="11"][data-ship="gone"] .van { transform: translateX(160%); transition: transform 1.2s cubic-bezier(.6, 0, .9, .4); }
+.dock[data-won] .robot__shades { animation: shades .6s .3s cubic-bezier(.3, 1.5, .5, 1) both; }
+.dock[data-won] .robot__medal { animation: shades .6s .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+.dock[data-won] .banner { animation: banner .7s 1.1s cubic-bezier(.3, 1.6, .5, 1) both; }
+.dock[data-won] .robot__arm--r { animation: wave .45s ease-in-out 6 alternate; }
+.dock[data-hold] .robot__arm--l { transform: rotate(155deg); }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 960px) {
+  .dock { min-height: 0; }
+  .dock__floor { zoom: .72; }
+}
+@media (max-width: 560px) {
+  .dock { padding: 10px; }
+  .dock__floor { zoom: .62; }
+  .note-card { left: 30%; }
+}

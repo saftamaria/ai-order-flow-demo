@@ -8,6 +8,19 @@ SDK) decides what to do with the order, inside rules the code enforces.
 > **This is a demo.** Nothing is sold, nothing is paid, the stock is made up, and no e-mail is sent. It is an
 > illustration written for learning, not a client's system.
 
+## Three demos in one app
+
+The same Spring Boot app runs three demos. Each one has 11 steps, one AI step and its own page:
+
+| Page | Demo | AI step | Read more |
+|---|---|---|---|
+| `/` | The galaxy projector shop: an order, stock, invoice, courier | 5: decides what to do with the order | this file |
+| `/logistics/` | Project Meridian: a parcel abroad from a 3PL warehouse (FEFO batches, the destination's VAT and currency), then a return | 10: the returns agent reads the customer's message | [docs/logistics.md](docs/logistics.md) |
+| `/hotel/` | Project Fjord: a 40-room hotel; the room is blocked on every channel, supplies are reserved per night, city tax is added | 7: the guest agent reads the special request | [docs/hotel.md](docs/hotel.md) |
+
+They share the plumbing in `eu.medusastudio.demo.core` (the step stream, the AI budget, the try limits) and the page
+engine in `static/shared/demo-kit.js`. Add `?embed=1` to any page to show it without its header inside an iframe.
+
 ## Run it in 5 minutes
 
 Get the code: [download the ZIP](https://github.com/saftamaria/ai-order-flow-demo/archive/refs/heads/main.zip) (no GitHub
@@ -108,7 +121,7 @@ curl -N localhost:8080/api/orders/DEMO-1001/events
 
 ## Limits and privacy
 
-- **2 orders per visitor in 24 hours.** A visitor is an IP address. [`LimitInterceptor`](src/main/java/eu/medusastudio/demo/core/ratelimit/LimitInterceptor.java)
+- **2 tries per demo per visitor in 24 hours** (orders, shipments and bookings count separately). A visitor is an IP address. [`LimitInterceptor`](src/main/java/eu/medusastudio/demo/core/ratelimit/LimitInterceptor.java)
   answers 429 before the request body is even read; an invalid order costs no try.
 - **No IP addresses are stored**, only an HMAC-SHA256 fingerprint ([`TryLimiter`](src/main/java/eu/medusastudio/demo/core/ratelimit/TryLimiter.java)),
   deleted after 24 hours together with the orders.

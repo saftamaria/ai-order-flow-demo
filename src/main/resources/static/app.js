@@ -639,30 +639,53 @@
     const queue = [];
     let wake = null;
     let closed = false;
+    let polling = false;
+    // How many events arrived so far: the server's list of steps holds the same events in the same order,
+    // so after a dropped stream only the ones past this count are new (queue.length counts the unplayed ones).
+    let received = 0;
+    const isFinal = (ev) => ev.step === 11 && ev.status !== 'RUNNING';
+    const nudge = () => { if (wake) { wake(); wake = null; } };
     const source = new EventSource(CONFIG.api + '/api/orders/' + encodeURIComponent(orderId) + '/events');
     source.addEventListener('step', (e) => {
       const ev = JSON.parse(e.data);
       queue.push(ev);
-      if (ev.step === 11 && ev.status !== 'RUNNING') { closed = true; source.close(); }
-      if (wake) { wake(); wake = null; }
+      received++;
+      if (isFinal(ev)) { closed = true; source.close(); }
+      nudge();
     });
     source.onerror = () => {
       if (closed) return;
-      // The stream dropped: fetch what happened so far instead of waiting forever.
+      // The stream dropped (a proxy timeout, a phone going to sleep): read the order from the server every few
+      // seconds until its last step, instead of waiting forever or stopping halfway while it still runs.
       source.close();
       closed = true;
-      api('/api/orders/' + encodeURIComponent(orderId)).then((r) => {
-        const seen = queue.length;
-        ((r.body && r.body.steps) || []).slice(seen).forEach((ev) => queue.push(ev));
-        if (wake) { wake(); wake = null; }
-      });
+      polling = true;
+      (async () => {
+        for (let i = 0; i < 40; i++) {
+          let steps = null;
+          try {
+            const r = await api('/api/orders/' + encodeURIComponent(orderId));
+            if (r.status === 404) break;
+            steps = (r.body && r.body.steps) || [];
+          } catch (e) { /* offline for a moment: ask again */ }
+          if (steps) {
+            steps.slice(received).forEach((ev) => queue.push(ev));
+            received = Math.max(received, steps.length);
+            nudge();
+            if (steps.length && isFinal(steps[steps.length - 1])) break;
+          }
+          await sleep(3000);
+        }
+        polling = false;
+        nudge();
+      })();
     };
 
     (async () => {
       const ctx = { final: null };
       for (;;) {
         if (!queue.length) {
-          if (closed && !queue.length) {
+          if (closed && !polling) {
             await sleep(400);
             if (!queue.length) break;
           }
@@ -705,6 +728,27 @@
       }
       add(CONFIG.aiPagesUrl, 'AI automation for your shop', 'btn--ghost');
       box.hidden = !box.children.length;
+      otherDemos(box);
+    });
+  }
+
+  // The two other demos of this app (/logistics/, /hotel/; they share shared/demo-kit.js, which has the same line).
+  // Inside the iframe on another site they open in a new tab instead of replacing the embedded shop.
+  function otherDemos(box) {
+    let line = box.nextElementSibling;
+    if (!line || !line.classList.contains('other-demos')) {
+      line = document.createElement('p');
+      line.className = 'other-demos';
+      box.after(line);
+    }
+    line.textContent = 'Try the other demos: ';
+    [['/logistics/', 'Parcel abroad and a return'], ['/hotel/', 'Hotel booking']].forEach(([path, name], i) => {
+      if (i) line.append(' · ');
+      const a = document.createElement('a');
+      a.href = path;
+      a.textContent = name;
+      if (EMBED) { a.target = '_blank'; a.rel = 'noopener'; }
+      line.append(a);
     });
   }
 

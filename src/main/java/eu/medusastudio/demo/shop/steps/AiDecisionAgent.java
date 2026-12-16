@@ -10,7 +10,7 @@ import eu.medusastudio.demo.config.DemoProperties;
 import eu.medusastudio.demo.core.ai.AiDecision;
 import eu.medusastudio.demo.core.ai.AiMode;
 import eu.medusastudio.demo.core.ai.DecisionType;
-import eu.medusastudio.demo.shop.ai.AiBudget;
+import eu.medusastudio.demo.core.ai.AiBudget;
 import eu.medusastudio.demo.shop.ai.DecisionModel;
 import eu.medusastudio.demo.shop.ai.ModelAnswer;
 import eu.medusastudio.demo.shop.ai.ModelUnavailableException;

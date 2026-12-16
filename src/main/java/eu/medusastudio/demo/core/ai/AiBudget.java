@@ -1,4 +1,4 @@
-package eu.medusastudio.demo.shop.ai;
+package eu.medusastudio.demo.core.ai;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 import eu.medusastudio.demo.config.DemoProperties;
 
 /**
- * The daily cap on real model calls for the whole demo. Per-visitor limits do not protect the budget (a VPN gives
- * a new IP address); this does. Above the cap, step 5 uses the fixed rules and says so.
+ * The daily cap on real model calls for the whole app, shared by every demo. Per-visitor limits do not protect the budget (a VPN gives
+ * a new IP address); this does. Above the cap, the AI step of each demo uses its fixed rules and says so.
  */
 @Component
 public class AiBudget {

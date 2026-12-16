@@ -43,10 +43,10 @@ public class ApiExceptionHandler {
 		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
 				.header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getWindow().toSeconds()))
 				.body(Map.of("error", "limit_reached",
-						"title", "You have used both demo tries from this connection.",
-						"message", "To protect the demo, each IP address gets " + e.getMax() + " test orders per " + hours
-								+ " hours. You can still review the steps of your order above, or download the code from "
-								+ "GitHub and run it on your own computer with no limits."));
+						"title", "You have used both tries of this demo from this connection.",
+						"message", "To protect the demo, each IP address gets " + e.getMax() + " tries of each demo per " + hours
+								+ " hours. You can still review the steps of your last run, try one of the other demos, or download "
+								+ "the code from GitHub and run it on your own computer with no limits."));
 	}
 
 	@ExceptionHandler(OrderNotFoundException.class)

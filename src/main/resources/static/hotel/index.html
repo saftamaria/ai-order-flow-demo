@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI hotel booking demo · a booking and its Java backend</title>
+<meta name="description" content="Book a pretend hotel room and watch a Java Spring Boot backend process it step by step, with an AI agent that reads the guest's special request in any language.">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/hotel/hotel.css">
+</head>
+<body>
+<main class="demo" id="demo">
+  <header class="demo__head">
+    <p class="demo__kicker">Live demo · Java 21 · Spring Boot · REST + SSE</p>
+    <h1>Watch a hotel booking go through the backend</h1>
+    <p class="demo__lead">Book a pretend room and write a special request in any language. Eleven steps run on a real server, one after the other, and each one is explained as it happens. Step 7 is where an AI agent reads the request and decides who deals with it.</p>
+    <p class="demo__banner" role="note"><strong>Demo hotel.</strong> The Fjord demo hotel does not exist: nothing is booked, nothing is paid, the rooms are made up.</p>
+  </header>
+
+  <section class="demo__wake" id="wake" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Waking up the demo server… On free hosting it sleeps when nobody uses it, so the first visit can take up to a minute.</p>
+  </section>
+
+  <section class="store" id="shop" hidden aria-labelledby="store-caption">
+    <p class="caption" id="store-caption"><span>1</span> What the guest sees</p>
+    <div class="store__window">
+      <div class="store__bar">
+        <span class="store__logo">⛰ Fjord <small>demo hotel · 40 rooms</small></span>
+        <span class="store__cats" aria-hidden="true"><span>Rooms</span><span>Breakfast</span><span>Spa</span></span>
+        <span class="store__cart" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 18V8m0 6h18v4m0-4v-2a3 3 0 0 0-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="11" r="2" fill="currentColor"/></svg></span>
+      </div>
+
+      <form id="booking-form" class="bk" novalidate>
+        <div class="bk__main">
+          <fieldset class="bk__rooms">
+            <legend>Choose a room</legend>
+            <div id="rooms" class="bk__roomlist"></div>
+            <p class="field-error" data-for="roomType"></p>
+          </fieldset>
+
+          <section class="bk__cal" aria-labelledby="cal-title">
+            <h3 id="cal-title" class="bk__h">Rooms left, next four weeks <span id="cal-room"></span></h3>
+            <p class="bk__calnote">Pick an arrival night. Friday and Saturday nights cost 20% more. A full night shows the waiting list.</p>
+            <div class="bk__days" id="days"></div>
+          </section>
+
+          <div class="field bk__request">
+            <label class="field__row" for="specialRequest"><span>Special request <small>(any language, up to 280 characters)</small></span>
+              <span class="nudge" aria-hidden="true">This is what the AI reads <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+            <textarea id="specialRequest" name="specialRequest" maxlength="280" rows="3" required></textarea>
+            <p class="bk__count" id="req-count" aria-live="polite"></p>
+            <p class="bk__chipnote" id="chips-label">Or try one of these:</p>
+            <div class="bk__chips" id="chips" role="group" aria-labelledby="chips-label"></div>
+            <span class="field-error" data-for="specialRequest"></span>
+          </div>
+        </div>
+
+        <div class="bk__box">
+          <p class="bk__price" id="price"></p>
+          <p class="bk__pricenote" id="price-note">Estimate. The server costs the stay itself in step 6.</p>
+          <div class="bk__row">
+            <label class="field">
+              <span>Arrival</span>
+              <input type="date" id="checkIn" name="checkIn" required>
+              <span class="field-error" data-for="checkIn"></span>
+            </label>
+            <label class="field">
+              <span>Nights</span>
+              <span class="stepper">
+                <button type="button" class="stepper__btn" data-for="nights" data-step="-1" aria-label="One night less">−</button>
+                <input type="number" name="nights" id="nights" min="1" max="7" value="3" required inputmode="numeric">
+                <button type="button" class="stepper__btn" data-for="nights" data-step="1" aria-label="One night more">+</button>
+              </span>
+              <span class="field-error" data-for="nights"></span>
+            </label>
+          </div>
+          <label class="field">
+            <span>Guests</span>
+            <span class="stepper">
+              <button type="button" class="stepper__btn" data-for="guests" data-step="-1" aria-label="One guest less">−</button>
+              <input type="number" name="guests" id="guests" min="1" max="4" value="2" required inputmode="numeric">
+              <button type="button" class="stepper__btn" data-for="guests" data-step="1" aria-label="One guest more">+</button>
+            </span>
+            <span class="field-error" data-for="guests"></span>
+          </label>
+          <fieldset class="bk__options">
+            <legend>Options</legend>
+            <div id="options"></div>
+            <span class="field-error" data-for="options"></span>
+          </fieldset>
+          <label class="field">
+            <span>Booked through</span>
+            <select id="channel" name="channel"></select>
+            <span class="field-error" data-for="channel"></span>
+          </label>
+          <label class="field field--name">
+            <span class="field__row">Name for the booking</span>
+            <input type="text" name="guestName" id="guestName" maxlength="40" autocomplete="off" placeholder="e.g. Alex (a made-up one is fine)" required>
+            <span class="field-error" data-for="guestName"></span>
+          </label>
+          <button type="submit" id="place" class="btn btn--buy">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Book the demo room
+          </button>
+          <p id="tries" class="pdp__tries" aria-live="polite"></p>
+          <p class="pdp__note">Demo hotel: nothing is booked or paid. <a class="privacy-link" href="https://medusa-studio.eu/en/privacy-policy/#live-demos" target="_blank" rel="noopener">How the demo uses your data</a></p>
+        </div>
+      </form>
+      <p class="store__hint">Try the French nut allergy to see the agent hand a request to a person, the German anniversary for an extra on offer, or a night marked “full” for the waiting list.</p>
+    </div>
+    <p class="shop__privacy">To keep the demo fair, each connection gets 2 bookings per 24 hours (separate from the other demos). We do not store your IP address, only a one-way fingerprint of it, deleted after 24 hours together with the booking. Your special request is sent to an AI model only when the live AI is switched on, without your name.</p>
+  </section>
+
+  <section class="limit" id="limit" hidden role="alert">
+    <h2 id="limit-title">You have used both tries of this demo from this connection.</h2>
+    <p id="limit-text"></p>
+    <p class="limit__links" data-links></p>
+  </section>
+
+  <section class="run" id="run" hidden aria-labelledby="run-caption">
+    <p class="caption" id="run-caption"><span>2</span> What the server does with the booking</p>
+    <p class="run__thanks" id="thanks"></p>
+    <div class="run__cols">
+      <div class="hstage" id="stage" data-act="0" aria-hidden="true">
+        <div class="hstage__floor">
+          <div class="toast" id="toast"><span class="toast__icon">✓</span><span><strong>Saved</strong><small>INSERT INTO bookings</small></span></div>
+          <p class="banner" id="banner">Booked!</p>
+          <div class="cal" id="cal"></div>
+          <div class="note" id="note"><span class="note__label">Special request</span><span class="note__text" id="note-text"></span></div>
+          <div class="badge" id="badge"><span class="badge__icon" id="badge-icon"></span><span class="badge__text" id="badge-text"></span></div>
+          <div class="bill" id="bill"><span class="bill__head">Bill</span><span class="bill__lines" id="bill-lines"></span><span class="bill__total" id="bill-total"></span></div>
+          <div class="cart" id="cart"><span class="cart__stack" id="cart-stack"></span><span class="cart__base"></span><span class="cart__wheel cart__wheel--l"></span><span class="cart__wheel cart__wheel--r"></span></div>
+          <div class="door" id="door"><span class="door__num" id="door-num">214</span><span class="door__knob"></span></div>
+          <div class="keycard" id="keycard"><span>FJORD</span><small id="keycard-room"></small></div>
+          <div class="mail" id="mail"><span></span></div>
+          <div class="stars" id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <div class="robot" id="robot">
+            <span class="robot__thought" id="thought"></span>
+            <span class="robot__antenna"></span>
+            <span class="robot__head"><i></i><i></i><span class="robot__shades"></span></span>
+            <span class="robot__body"><span class="robot__ticket"></span><span class="robot__medal"></span></span>
+            <span class="robot__sheet"><svg viewBox="0 0 30 36" width="30" height="36"><path d="M7 19l6 6 11-13" fill="none" stroke="#1b8a4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="robot__arm robot__arm--l"></span><span class="robot__arm robot__arm--r"></span>
+            <span class="robot__wheel"></span>
+            <span class="robot__fx" id="robot-fx"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <ol class="timeline" id="timeline"></ol>
+        <p class="steps__hint">Click or tap a finished step to play it again. The booking waits a minute for you, then carries on.</p>
+        <p class="steps__pause" id="pause" role="status" hidden><span class="steps__msg"><span id="pause-text"></span><span id="pause-left" aria-hidden="true"></span>.</span> <button type="button" class="steps__go" id="pause-go">Continue now</button></p>
+      </div>
+
+      <div class="explain">
+        <section class="ops" aria-live="polite" aria-labelledby="ex-step">
+          <p class="ops__label">What happens</p>
+          <h3 class="ops__step" id="ex-step">Waiting for the first step…</h3>
+          <p class="ops__what" id="ex-what"></p>
+          <p class="ops__now" id="ex-now" hidden><strong id="ex-now-label">In this run:</strong> <span id="ex-now-text"></span></p>
+        </section>
+        <section class="tech" aria-labelledby="tech-title">
+          <p class="tech__label" id="tech-title">In Java terms · for developers</p>
+          <p class="explain__term" id="ex-term"></p>
+          <p class="explain__class" id="ex-class"></p>
+          <p class="explain__mode" id="ex-mode" hidden></p>
+          <p class="explain__text" id="ex-technical"></p>
+          <details class="explain__data" open>
+            <summary>Data in this step (JSON)</summary>
+            <pre id="ex-json">{}</pre>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <section class="final" id="final" hidden>
+      <h2 id="final-title">Booking completed</h2>
+      <dl class="final__sum" id="final-sum"></dl>
+      <p class="final__note" id="final-note"></p>
+      <div class="final__actions" data-links></div>
+      <button type="button" class="btn btn--ghost" id="again">Make another booking</button>
+    </section>
+  </section>
+</main>
+<script src="/shared/demo-kit.js" defer></script>
+<script src="/hotel/hotel.js" defer></script>
+</body>
+</html>
