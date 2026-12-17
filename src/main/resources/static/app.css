@@ -13,7 +13,7 @@
   --bad: #ff6b6b;
   --skip: #5d5872;
   --radius: 16px;
-  /* Theme: the shop (and the hotel, for now) is violet. logistics/logistics.css sets the same names in blue. */
+  /* Theme: the shop is violet. logistics/logistics.css sets the same names in blue, hotel/hotel.css in red and gold. */
   --accent-rgb: 165, 140, 255;
   --glow-rgb: 120, 90, 255;
   --btn-a: #8f74ff; --btn-b: #5f43e6;
@@ -428,14 +428,14 @@ fieldset { border: 0; padding: 0; margin: 0; }
 /* ---------- The shop window (light) ---------- */
 .store__window {
   --ink: #1b1830; --ink-2: #5b5774; --rule: #e6e3ef; --brand: #5f43e6; --brand-2: #8f74ff; --good: #1b8a4c; --low: #b86a00;
-  --brand-rgb: 95, 67, 230; --brand-soft: #f4f1ff; --brand-mist: #f7f5fd; --bar: #15122a;
+  --brand-rgb: 95, 67, 230; --brand-soft: #f4f1ff; --brand-mist: #f7f5fd; --bar: #15122a; --bar-text: #f1eefc; --bar-soft: #b9b2d8; --bar-cats: #cfc9ea;
   background: #fff; color: var(--ink); border-radius: var(--radius); overflow: hidden; color-scheme: light;
   box-shadow: 0 30px 80px -30px rgba(var(--brand-rgb), .45), 0 0 0 1px rgba(var(--accent-rgb), .25);
 }
-.store__bar { display: flex; align-items: center; gap: 24px; padding: 14px 24px; background: var(--bar); color: #f1eefc; }
+.store__bar { display: flex; align-items: center; gap: 24px; padding: 14px 24px; background: var(--bar); color: var(--bar-text); }
 .store__logo { font-weight: 800; font-size: 19px; letter-spacing: .01em; }
-.store__logo small { font-weight: 500; font-size: 12px; color: #b9b2d8; margin-left: 4px; }
-.store__cats { display: flex; gap: 20px; font-size: 14px; color: #cfc9ea; }
+.store__logo small { font-weight: 500; font-size: 12px; color: var(--bar-soft); margin-left: 4px; }
+.store__cats { display: flex; gap: 20px; font-size: 14px; color: var(--bar-cats); }
 .store__cart { margin-left: auto; display: grid; place-items: center; }
 .store__crumbs { margin: 0; padding: 12px 24px; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
 .store__crumbs span[aria-hidden] { margin: 0 6px; color: #b5b1c6; }

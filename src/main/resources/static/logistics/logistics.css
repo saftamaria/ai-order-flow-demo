@@ -14,6 +14,7 @@
 .store__window {
   --ink: #13203a; --ink-2: #4e5d7a; --rule: #e0e7f1; --brand: #1f62d9; --brand-2: #4d94ff;
   --brand-rgb: 31, 98, 217; --brand-soft: #edf4ff; --brand-mist: #f3f7fd; --bar: #0c1730;
+  --bar-text: #eef4ff; --bar-soft: #a9bddc; --bar-cats: #c6d5ec;
 }
 
 /* ---------- The robot as a warehouse worker: blue coverall with a reflective band, and a cap ---------- */
