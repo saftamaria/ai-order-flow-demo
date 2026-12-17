@@ -540,7 +540,7 @@
     $('banner').textContent = text;
     dock.dataset.won = 'true';
     const fx = $('robot-fx');
-    const colors = ['#ffd166', '#a58cff', '#6fd6ff', '#5fd39a', '#ff6b9a'];
+    const colors = ['#ffd166', '#5aa2ff', '#6fd6ff', '#5fd39a', '#ff6b9a'];
     for (let i = 0; i < 26; i++) {
       st.later(() => st.spawn(fx, 'fx-confetti', '', {
         x: rnd(-170, 230).toFixed(0) + 'px', r: rnd(-400, 400).toFixed(0) + 'deg', c: colors[i % colors.length],

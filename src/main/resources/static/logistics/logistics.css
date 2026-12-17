@@ -1,6 +1,48 @@
 /* The logistics demo (Project Meridian). It builds on /app.css: the same dark panel, cards, robot and effects.
    Only the store window and the 3PL warehouse scene are new. No external fonts or images. */
 
+/* ---------- Theme: blue (the shop stays violet). The names are the ones /app.css defines. ---------- */
+:root {
+  --bg: #070c16; --text: #e8eef9; --muted: #9db0cc; --skip: #53627d;
+  --accent: #5aa2ff; --accent-rgb: 90, 162, 255; --glow-rgb: 38, 110, 255;
+  --btn-a: #4d94ff; --btn-b: #1f5fd6;
+  --ops-a: 56, 128, 255; --ops-b: 22, 74, 186; --ops-edge: 140, 190, 255;
+  --ops-label: #cfe3ff; --ops-text: #eef5ff; --ops-now: rgba(4, 12, 30, .4); --ops-now-text: #e4efff;
+  --dot-bg: #101a2b; --dot-ring: #2c3c58;
+  --done: #64a8ff; --done-ink: #061631;
+}
+.store__window {
+  --ink: #13203a; --ink-2: #4e5d7a; --rule: #e0e7f1; --brand: #1f62d9; --brand-2: #4d94ff;
+  --brand-rgb: 31, 98, 217; --brand-soft: #edf4ff; --brand-mist: #f3f7fd; --bar: #0c1730;
+}
+
+/* ---------- The robot as a warehouse worker: blue coverall with a reflective band, and a cap ---------- */
+.dock .robot__head { background: #d5dde9; }
+.dock .robot__antenna { top: -8px; background: #8494ad; }
+.dock .robot__body {
+  background: linear-gradient(transparent 66%, #d7e3f5 66% 74%, transparent 74%),
+    linear-gradient(90deg, rgba(0, 0, 0, .14), transparent 30% 70%, rgba(0, 0, 0, .14)), linear-gradient(#3f7ff0, #2557c4);
+}
+/* the zip, then the chest pocket with its flap */
+.dock .robot__body::before { content: ""; position: absolute; left: 19px; top: 3px; width: 2px; height: 25px; background: rgba(225, 236, 255, .55); }
+.dock .robot__body::after {
+  content: ""; position: absolute; left: 25px; top: 8px; width: 10px; height: 10px; border: 1.5px solid rgba(225, 236, 255, .5);
+  border-top-width: 3px; border-radius: 1px 1px 3px 3px;
+}
+.dock .robot__arm { background: linear-gradient(#3f7ff0 0 62%, #1f4cab 62% 70%, #c9d4e6 70%); }
+.dock .robot__wheel { background: #3d4a60; border-color: #222d40; }
+.dock .robot__phone { background: #1c2638; }
+/* The cap sits over the top of the head; the antenna light comes out of it like the button on top. */
+.robot__cap { position: absolute; z-index: 1; left: 6px; top: 4px; width: 52px; height: 24px; pointer-events: none; }
+.robot__cap::before {
+  content: ""; position: absolute; left: 4px; top: 0; width: 44px; height: 19px; border-radius: 22px 22px 5px 5px;
+  background: radial-gradient(circle at 50% 10px, #d7e3f5 0 3px, transparent 3.5px), linear-gradient(#3f7ff0, #2a60cf);
+}
+.robot__cap::after {
+  content: ""; position: absolute; left: 0; top: 14px; width: 52px; height: 8px; border-radius: 50%;
+  background: linear-gradient(#1f4cab, #173c8c); box-shadow: 0 2px 3px rgba(0, 0, 0, .35);
+}
+
 /* ---------- The store window (light) ---------- */
 .lgx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 28px; padding: 24px; align-items: start; }
 .lgx__ships { margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: #eef7f1; color: #1b6b3e; font-size: 12px; white-space: nowrap; }
@@ -13,13 +55,13 @@
 .pack { position: relative; width: 52px; height: 52px; border-radius: 10px; background: linear-gradient(160deg, #f4efe6, #e7dccb); }
 .pack::before, .pack::after { content: ""; position: absolute; left: 50%; translate: -50% 0; }
 .pack--jar::before { bottom: 9px; width: 32px; height: 22px; border-radius: 5px 5px 8px 8px; background: #fbfaf7; box-shadow: inset 0 -5px 0 #e9d9c4, 0 1px 2px rgba(0, 0, 0, .15); }
-.pack--jar::after { bottom: 30px; width: 34px; height: 9px; border-radius: 4px; background: #7a5cf0; }
+.pack--jar::after { bottom: 30px; width: 34px; height: 9px; border-radius: 4px; background: #3f7ff0; }
 .pack--bottle::before { bottom: 7px; width: 20px; height: 28px; border-radius: 6px; background: #c9a46a; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .12); }
-.pack--bottle::after { bottom: 35px; width: 8px; height: 11px; border-radius: 3px 3px 1px 1px; background: #2c2840; }
+.pack--bottle::after { bottom: 35px; width: 8px; height: 11px; border-radius: 3px 3px 1px 1px; background: #1f2a3d; }
 .pack--tube::before { bottom: 7px; width: 18px; height: 34px; border-radius: 3px 3px 7px 7px; background: linear-gradient(#ffd166 0 30%, #fff 30%); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
 .pack--tube::after { bottom: 40px; width: 22px; height: 5px; border-radius: 2px; background: #e0a800; }
 
-.lgx__batches { margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: #f7f5fd; border: 1px solid var(--rule); }
+.lgx__batches { margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: #f3f7fd; border: 1px solid var(--rule); }
 .lgx__batches-title { margin: 0 0 8px; font-weight: 700; font-size: 14px; color: var(--ink); }
 .lgx__batches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .lgx__batches li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14px; }
@@ -31,22 +73,22 @@
 .lgx__vat { margin: -6px 0 0; font-size: 14px; color: var(--ink-2); }
 .lgx__two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
 .lgx__buy select, .lgx__buy textarea {
-  width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #d6d2e4; background: #fff; color: var(--ink); font: inherit;
+  width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #d3dbe8; background: #fff; color: var(--ink); font: inherit;
 }
 .lgx__buy select:focus, .lgx__buy textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 .lgx__buy textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
 .lgx__msg { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--rule); }
 .lgx__msg-title { display: block; font-weight: 700; }
 .lgx__msg-sub { display: block; font-size: 13px; color: var(--ink-2); }
-.lgx__count { font-size: 12px; color: #9a96ad; text-align: right; margin-top: -4px; }
+.lgx__count { font-size: 12px; color: #8b97ab; text-align: right; margin-top: -4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px 5px 5px; border-radius: 999px;
-  border: 1px solid #d6d2e4; background: #fff; color: var(--ink); font: 500 13px/1.2 system-ui, sans-serif; cursor: pointer; text-align: left;
+  border: 1px solid #d3dbe8; background: #fff; color: var(--ink); font: 500 13px/1.2 system-ui, sans-serif; cursor: pointer; text-align: left;
 }
-.chip b { flex: none; padding: 2px 6px; border-radius: 999px; background: #ece8fb; color: var(--brand); font-size: 11px; letter-spacing: .04em; }
+.chip b { flex: none; padding: 2px 6px; border-radius: 999px; background: #e5efff; color: var(--brand); font-size: 11px; letter-spacing: .04em; }
 .chip:hover { border-color: var(--brand-2); }
-.chip[aria-pressed="true"] { border-color: var(--brand); background: #f4f1ff; }
+.chip[aria-pressed="true"] { border-color: var(--brand); background: #edf4ff; }
 .chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 @media (max-width: 860px) {
@@ -68,8 +110,8 @@
 
 /* The rack: one batch per shelf, the one that expires first at the top */
 .rack { position: absolute; left: 2%; bottom: 0; width: 34%; height: 270px; display: grid; grid-template-rows: repeat(3, 1fr);
-  border-left: 4px solid #3a3550; border-right: 4px solid #3a3550; }
-.rack__row { position: relative; display: flex; align-items: flex-end; justify-content: center; border-bottom: 4px solid #3a3550; }
+  border-left: 4px solid #2d3b55; border-right: 4px solid #2d3b55; }
+.rack__row { position: relative; display: flex; align-items: flex-end; justify-content: center; border-bottom: 4px solid #2d3b55; }
 .bbox {
   position: relative; width: 82%; height: 62px; margin-bottom: 2px; border-radius: 3px; background: linear-gradient(#b48a5a, #8d6a42);
   display: grid; place-content: center; gap: 2px; text-align: center; transition: transform .3s, box-shadow .3s, opacity .3s;
@@ -96,9 +138,9 @@
   position: absolute; z-index: 3; left: 40%; top: 18px; width: 136px; padding: 10px 10px 12px; border-radius: 4px; background: #fff; color: #1b1830;
   box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); display: grid; gap: 3px; opacity: 0; font: 600 11px/1.3 system-ui, sans-serif;
 }
-.invoice__title { font-weight: 900; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #5f43e6; }
-.invoice__line { color: #5b5774; }
-.invoice__total { margin-top: 3px; padding-top: 4px; border-top: 1px solid #e6e3ef; font-weight: 900; font-size: 14px; }
+.invoice__title { font-weight: 900; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #1f62d9; }
+.invoice__line { color: #4e5d7a; }
+.invoice__total { margin-top: 3px; padding-top: 4px; border-top: 1px solid #e0e7f1; font-weight: 900; font-size: 14px; }
 .invoice__stamp {
   position: absolute; right: -14px; top: 26px; padding: 3px 7px; border: 2px solid #d93636; border-radius: 6px; color: #d93636;
   font: 900 12px/1 system-ui, sans-serif; rotate: 14deg; background: rgba(255, 255, 255, .85); opacity: 0;
@@ -106,7 +148,7 @@
 
 /* The conveyor to the loading bay */
 .belt { position: absolute; right: 2%; bottom: 0; width: 40%; height: 22px; border-radius: 11px;
-  background: repeating-linear-gradient(90deg, #2c2840 0 14px, #3a3550 14px 28px); }
+  background: repeating-linear-gradient(90deg, #1f2a3d 0 14px, #2d3b55 14px 28px); }
 .belt__parcel {
   position: absolute; left: 4%; bottom: 22px; width: 46px; height: 34px; border-radius: 3px; background: linear-gradient(#c9a06e, #9b7447); opacity: 0;
 }
@@ -148,7 +190,7 @@
 /* The customer's door, from step 8 */
 .door {
   position: absolute; right: 4%; bottom: 0; width: 76px; height: 150px; border-radius: 6px 6px 0 0; opacity: 0; transition: opacity .5s;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 12%), linear-gradient(#5d4a8f, #463870); border: 5px solid #2c2840; border-bottom: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 12%), linear-gradient(#3a68b8, #2a4f93); border: 5px solid #1f2a3d; border-bottom: 0;
 }
 .door__knob { position: absolute; right: 9px; top: 74px; width: 9px; height: 9px; border-radius: 50%; background: #ffd166; }
 .door__mat { position: absolute; left: -16px; right: -16px; bottom: -2px; height: 6px; border-radius: 3px; background: #7a6a55; }
@@ -164,7 +206,7 @@
   position: absolute; z-index: 4; left: 36%; right: 2%; top: 10px; padding: 10px 12px 11px; border-radius: 12px 12px 12px 3px;
   background: #fff; color: #1b1830; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); opacity: 0; transform-origin: 0 100%;
 }
-.note-card__lang { display: inline-block; margin: 0 0 5px; padding: 2px 7px; border-radius: 999px; background: #ece8fb; color: #5f43e6; font: 800 11px/1.3 system-ui, sans-serif; letter-spacing: .05em; }
+.note-card__lang { display: inline-block; margin: 0 0 5px; padding: 2px 7px; border-radius: 999px; background: #e5efff; color: #1f62d9; font: 800 11px/1.3 system-ui, sans-serif; letter-spacing: .05em; }
 .note-card__text {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
   font: 500 13.5px/1.4 system-ui, sans-serif; overflow-wrap: anywhere;
@@ -177,7 +219,7 @@
   position: absolute; right: 8%; bottom: 120px; z-index: 5; width: 38px; height: 26px; border-radius: 3px; background: #fff;
   box-shadow: 0 4px 10px rgba(0, 0, 0, .4); animation: letter 1.4s cubic-bezier(.4, 0, .3, 1) forwards;
 }
-.fx-letter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(32deg, transparent 49%, #a58cff 50% 54%, transparent 55%), linear-gradient(-32deg, transparent 49%, #a58cff 50% 54%, transparent 55%); background-size: 100% 60%; background-repeat: no-repeat; }
+.fx-letter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(32deg, transparent 49%, #5aa2ff 50% 54%, transparent 55%), linear-gradient(-32deg, transparent 49%, #5aa2ff 50% 54%, transparent 55%); background-size: 100% 60%; background-repeat: no-repeat; }
 @keyframes letter { 0% { transform: translate(0, 0) rotate(-10deg) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), -80px) rotate(8deg) scale(1); opacity: 0; } }
 .fx-box {
   position: absolute; left: 10px; top: 56px; width: 40px; height: 28px; border-radius: 3px; background: linear-gradient(#c9a06e, #9b7447);
@@ -242,7 +284,7 @@
 @keyframes msg-in { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
 .dock[data-act="9"] .robot__arm--l { transform: rotate(120deg); }
 /* 10 AI returns agent */
-.dock[data-act="10"] .robot__head { background: #efeaff; box-shadow: 0 0 22px 6px rgba(165, 140, 255, .75); }
+.dock[data-act="10"] .robot__head { background: #e8f1ff; box-shadow: 0 0 22px 6px rgba(90, 162, 255, .75); }
 .dock[data-act="10"] .robot__antenna::after { background: var(--accent-2); box-shadow: 0 0 18px var(--accent-2); animation: spin 1.2s linear infinite; }
 .dock[data-act="10"][data-phase="running"] .robot__arm--r { transform: rotate(-165deg); }
 .dock[data-act="10"] .note-card { opacity: .55; }
